@@ -39,7 +39,16 @@
     // Keep the message line (errors, "check your email") visible on every screen
   const status = $('#status');
   if (status) {
-    main.prepend(status);
+    const wrap = document.createElement('div');
+    wrap.className = 'notice';
+    const dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.id = 'status-dismiss';
+    dismiss.setAttribute('aria-label', 'Dismiss notice');
+    dismiss.textContent = '×';
+    dismiss.addEventListener('click', () => { status.hidden = true; status.textContent = ''; });
+    main.prepend(wrap);
+    wrap.append(status, dismiss);
     new MutationObserver(() => {
       if (!status.hidden) status.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).observe(status, { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true });
@@ -59,6 +68,8 @@
       b.type = 'button';
       b.textContent = name;
       b.addEventListener('click', () => {
+        box.querySelectorAll('button').forEach((x) => x.classList.remove('is-on'));
+        b.classList.add('is-on');
         q.value = name;
         form.requestSubmit();
         setTimeout(() => { const r = $('#results'); if (r) r.scrollIntoView({ behavior: 'smooth' }); }, 400);
@@ -106,6 +117,10 @@
     bar.appendChild(b);
   });
   document.body.appendChild(bar);
+  const pill = document.createElement('span');
+  pill.className = 'dock-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  bar.prepend(pill);
 
   function show(v) {
     if (!views.some((x) => x[0] === v)) v = 'find';
@@ -139,7 +154,8 @@
     inst.className = 'secondary';
     inst.textContent = 'Install app';
     inst.hidden = true;
-    hdr.appendChild(inst);
+    const slot = document.querySelector('.head-actions') || hdr;
+    slot.appendChild(inst);
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; inst.hidden = false; });
     inst.addEventListener('click', async () => { if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; inst.hidden = true; } });
   }

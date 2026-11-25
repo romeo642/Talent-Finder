@@ -1,54 +1,126 @@
-/* Talent Finder app shell. Add on top of the existing page styles. */
-body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding-bottom: 150px; }
-h1, h2 { font-family: Georgia, "Iowan Old Style", serif; }
+/* Shell layer. Loaded after the page styles. Visual only. */
 
-/* The old advertisement block stays in the page (main.js uses its share buttons) but is hidden */
+body { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
 .ad { display: none !important; }
 
-/* Compact sticky header: logo, name and a small button on one row */
-header { position: sticky; top: 0; z-index: 20; background: var(--paper); padding: 8px 0; flex-wrap: nowrap; gap: 10px; border-bottom: 1px solid var(--line); }
-.brand { gap: 10px; min-width: 0; flex: 1; }
-.mark { width: 52px; height: 52px; border-radius: 12px; background: #fff; padding: 2px; object-fit: contain; }
-h1 { font-size: 20px; white-space: nowrap; }
-.slogan { font-size: 12px; margin: 2px 0 0; }
-header button { padding: 8px 14px; font-size: 13px; white-space: nowrap; }
-@media (max-width: 420px) { .slogan { display: none; } }
+header { flex-wrap: nowrap; }
+.head-actions { display: flex; gap: 6px; align-items: center; }
+.head-actions > button {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: var(--card);
+}
+@media (max-width: 430px) {
+  .slogan { display: none; }
+  .head-actions > button { width: 44px; padding: 0; font-size: 0; }
+  #sign-out::after { content: "Out"; font-size: 13px; }
+  .head-actions > button.secondary:not(#sign-out)::after { content: "Get"; font-size: 13px; }
+}
 
-/* One screen at a time */
 body[data-view="find"] main > [data-v]:not([data-v="find"]),
 body[data-view="account"] main > [data-v]:not([data-v="account"]),
 body[data-view="about"] main > [data-v]:not([data-v="about"]) { display: none !important; }
 
-/* Quick start trades */
-#quick h2 { margin: 0 0 4px; font-size: 22px; }
-#quick .chips { margin-top: 12px; }
-#quick .chips button {
-  background: #fff; color: var(--ink); border: 1px solid var(--line);
-  padding: 8px 14px; font-size: 14px; font-weight: 600;
+#quick { background: transparent; border: 0; box-shadow: none; padding: 4px 0 0; }
+#quick h2 { font-size: 30px; line-height: 1.05; }
+#quick .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+#quick .chips button.is-on {
+  background: var(--teal); color: var(--teal-ink); border-style: solid; border-color: var(--teal);
 }
-#quick .chips button:active { background: var(--teal); color: var(--teal-ink); }
-#quick .chips button.other { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+#quick .chips button.is-on::after {
+  content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px;
+  border-radius: 50%; background: var(--orange); vertical-align: middle;
+}
+#quick .chips button.other { background: var(--navy); color: var(--paper); border-color: var(--navy); }
 
-/* Bottom navigation: floats above the Netlify badge */
+#search-form {
+  position: relative;
+  margin-top: 8px;
+  padding: 8px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 16px 40px rgba(20, 33, 58, 0.08);
+}
+#q {
+  padding-left: 46px;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7F87' stroke-width='2.2'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4 4'/></svg>") 14px 50% / 20px no-repeat,
+    #fff;
+}
+#q:focus { animation: lens 1.4s ease; }
+
+.notice { display: none; position: relative; }
+.notice:has(#status:not([hidden])) {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--peach); border-radius: 18px; padding: 12px 44px 12px 14px;
+}
+.notice #status { background: transparent; padding: 0; margin: 0; position: static; }
+#status-dismiss {
+  position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; padding: 0;
+  background: transparent; color: var(--navy); border: 0; font-size: 22px;
+}
+
 #tabbar {
-  position: fixed; left: 12px; right: 12px; bottom: 72px; z-index: 30;
-  display: flex; gap: 4px; padding: 6px;
-  background: var(--ink); border-radius: 20px;
-  box-shadow: 0 6px 18px rgba(20, 32, 51, 0.25);
+  position: fixed; z-index: 30;
+  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: 6px; border-radius: 24px;
+  background: color-mix(in srgb, var(--navy) 88%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 14px 36px rgba(20, 33, 58, 0.28);
 }
+#tabbar .dock-pill {
+  position: absolute; top: 6px; bottom: 6px; left: 6px;
+  width: calc((100% - 12px) / 3);
+  border-radius: 18px; background: var(--teal);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+body[data-view="account"] #tabbar .dock-pill { transform: translateX(100%); }
+body[data-view="about"] #tabbar .dock-pill { transform: translateX(200%); }
 #tabbar button {
-  flex: 1; display: grid; justify-items: center; gap: 2px;
-  background: transparent; color: var(--paper); border-radius: 14px;
-  padding: 8px 4px; font-size: 12px; font-weight: 600;
+  position: relative; z-index: 1;
+  display: grid; justify-items: center; gap: 2px;
+  min-height: 52px; padding: 6px 4px;
+  background: transparent; color: #F1EDE6; border: 0; border-radius: 18px;
+  font-size: 12px; font-weight: 650;
 }
-#tabbar button span { font-size: 20px; line-height: 1; }
-#tabbar button[aria-current="page"] { background: rgba(244, 239, 230, 0.18); color: #fff; }
-#tabbar button:focus-visible, #quick .chips button:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+#tabbar button span { font-size: 18px; line-height: 1; }
+#tabbar button[aria-current="page"] { color: #fff; }
 
-details.dev { background: transparent; border: 1px dashed var(--line); border-radius: 14px; padding: 10px 14px; }
-details.dev > summary { cursor: pointer; }
+article.person { box-shadow: 0 14px 30px rgba(20, 33, 58, 0.08); }
+article.person:active { transform: translateY(-2px); }
 
-@media (min-width: 720px) {
+details.dev { background: transparent; border: 1px dashed var(--line); border-radius: 16px; padding: 10px 14px; }
+details.dev > summary { cursor: pointer; min-height: 44px; }
+
+@media (min-width: 900px) {
   #tabbar { left: 50%; right: auto; width: 420px; transform: translateX(-50%); }
+  body[data-view="find"] main {
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+  }
+  body[data-view="find"] #quick { grid-column: 1; position: sticky; top: 76px; }
+  body[data-view="find"] main > section[data-v="find"] { grid-column: 2; }
+  body[data-view="find"] .notice { grid-column: 1 / -1; }
 }
-#status { position: sticky; top: 76px; z-index: 25; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10192b;
+    --card: #182338;
+    --ink: #F1EDE6;
+    --muted: #c5d0dc;
+    --line: #2c3c55;
+    --peach: #3a2a22;
+  }
+  input, select, textarea, #q { background-color: #10192b; color: var(--ink); }
+  .head-actions > button, #quick .chips button { background: #10192b; color: var(--ink); }
+}
+
+@keyframes lens {
+  0% { background-size: 20px; }
+  40% { background-size: 24px; }
+  100% { background-size: 20px; }
+}
