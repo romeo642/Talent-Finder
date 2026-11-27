@@ -144,6 +144,7 @@ function setUser(next) {
   $("sign-out").hidden = !next;
   $("auth-card").hidden = Boolean(next);
   $("profile-form").hidden = !next;
+  $("pay-card").hidden = !next;
   $("admin-box").hidden = true;
   $("review-box").hidden = true;
   $("report-box").hidden = true;
@@ -151,7 +152,32 @@ function setUser(next) {
   if (next) {
     loadMine();
     loadAdmin();
+    loadPay();
   }
+}
+
+async function loadPay() {
+  const note = $("pay-note");
+  const sub = await api.loadSubscription(state.user.id);
+  if (sub.error) {
+    note.textContent = "The subscription table is not ready yet. Run the SQL block once, then refresh.";
+    return;
+  }
+  const expiry = sub.data && sub.data.expires_at;
+  if (expiry && new Date(expiry) > new Date()) {
+    note.textContent = "Paid until " + new Date(expiry).toLocaleDateString() + ". A new payment adds another year.";
+  }
+  const reference = new URLSearchParams(location.search).get("reference");
+  if (!reference || state.payChecked) return;
+  state.payChecked = true;
+  const confirmed = await api.confirmPayment(reference);
+  if (confirmed.error) {
+    say(confirmed.error.message);
+    return;
+  }
+  history.replaceState(null, "", location.pathname + "#account");
+  say("Payment confirmed. The subscription runs until " + new Date(confirmed.data.expires_at).toLocaleDateString() + ".");
+  loadPay();
 }
 
 function connect() {
@@ -248,6 +274,15 @@ export function bind() {
   $("sign-out").onclick = async () => {
     if (getClient()) await api.signOut();
     say(MESSAGES.signedOut);
+  };
+  $("pay-now").onclick = async () => {
+    if (!getClient() || !state.user) return say(MESSAGES.connectFirst);
+    const button = $("pay-now");
+    button.disabled = true;
+    const started = await api.startPayment($("pay-currency").value);
+    button.disabled = false;
+    if (started.error) return say(started.error.message);
+    location.href = started.data.authorization_url;
   };
   $("search-form").onsubmit = (event) => {
     event.preventDefault();

@@ -12,7 +12,7 @@
   const noticeSec = $('#sql') && $('#sql').closest('section');
   tag(searchSec, 'find');
   ['report-box', 'message-box'].forEach((id) => tag($('#' + id), 'find'));
-  ['auth-card', 'profile-form', 'review-box', 'admin-box'].forEach((id) => tag($('#' + id), 'account'));
+  ['auth-card', 'profile-form', 'review-box', 'admin-box', 'pay-card'].forEach((id) => tag($('#' + id), 'account'));
   ['about-finder', 'faq', 'privacy'].forEach((id) => tag($('#' + id), 'about'));
   tag(noticeSec, 'about');
 

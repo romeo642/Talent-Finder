@@ -135,7 +135,7 @@
       background: var(--card); color: var(--ink); font: 600 15px/1 var(--sans);
     }
     .share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .ad .share a, .ad .share button { color: var(--paper); border-color: rgba(241, 237, 230, 0.45); }
+    #connect, details.dev, #sql { display: none !important; }
     @media (min-width: 720px) {
       h1 { font-size: 22px; }
       .mark { width: 52px; height: 52px; }
@@ -202,7 +202,7 @@
       <p>The name, skill, town, years, a description, photos of the work, and the messaging IDs the person turns on. An email address, a phone number, and an identity document are not shown.</p>
     </section>
 
-    <section id="connect">
+    <section id="connect" hidden>
       <h2>Connect Supabase</h2>
       <p class="muted">Paste your project URL and publishable key. They stay in this browser. The key must be the publishable (anon) key, never the secret key.</p>
       <div class="row two" style="margin-top:12px">
@@ -376,6 +376,20 @@
       </div>
     </section>
 
+    <section id="pay-card" hidden>
+      <h2>Yearly subscription</h2>
+      <p id="pay-note" class="muted">GHC 20 a year in Ghana, or ZMW 35 a year in Zambia. Paystack takes the payment. The app does not store a card number.</p>
+      <label style="margin-top:12px">Currency
+        <select id="pay-currency">
+          <option value="GHS">Ghana — GHC 20</option>
+          <option value="ZMW">Zambia — ZMW 35</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="pay-now" type="button">Pay now</button>
+      </div>
+    </section>
+
     <form id="profile-form" class="card" hidden>
       <h2>Your talent post</h2>
       <p id="talent-id" class="note" hidden></p>
@@ -446,13 +460,20 @@
     <section>
       <h2>Before you contact anyone</h2>
       <p class="muted">A hirer must check the photos of the work and do their own due diligence before hiring. The talent post is not a guarantee. If something is not their work, use Report.</p>
-      <details style="margin-top:12px">
+      <details hidden style="margin-top:12px">
         <summary class="muted">Run this once in the Supabase SQL editor</summary>
         <pre id="sql"></pre>
       </details>
     </section>
   </main>
   <datalist id="skills"></datalist>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script>
+    window.TF_SUPABASE = {
+      url: "https://fgwizmxsywnteaigdplx.supabase.co",
+      key: "sb_publishable_jPtS5iBQM7n5EQXgtxu5Zw_9Ezk1Ley"
+    };
+  </script>
   <script type="module" src="js/main.js"></script>
   <script src="js/shell.js" defer></script>
 </body>

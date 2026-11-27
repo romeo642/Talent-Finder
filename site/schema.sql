@@ -294,5 +294,48 @@ end;
 $$;
 grant execute on function public.grant_role(text, text) to authenticated;
 grant execute on function public.revoke_role(text) to authenticated;
--- After you sign up, make yourself the owner (replace the email), then sign in and set up the admin code:
 -- insert into public.admins (user_id, role) select id, 'owner' from auth.users where email = 'you@example.com' on conflict (user_id) do update set role = 'owner';
+
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  reference text not null unique,
+  amount integer not null check (amount > 0),
+  currency text not null check (currency in ('GHS', 'ZMW')),
+  status text not null check (status in ('paid', 'failed')),
+  paid_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists payments_user_idx on public.payments (user_id, created_at desc);
+alter table public.payments enable row level security;
+drop policy if exists "Read own payments" on public.payments;
+create policy "Read own payments" on public.payments for select to authenticated
+  using (user_id = auth.uid());
+
+create table if not exists public.subscriptions (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  expires_at timestamptz not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.subscriptions enable row level security;
+drop policy if exists "Read own subscription" on public.subscriptions;
+create policy "Read own subscription" on public.subscriptions for select to authenticated
+  using (user_id = auth.uid());
+
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer set search_path = public as $$
+declare me uuid := auth.uid();
+begin
+  if me is null then raise exception 'Sign in first'; end if;
+  delete from public.payments where user_id = me;
+  delete from public.subscriptions where user_id = me;
+  delete from public.reports where reporter_id = me or profile_user_id = me;
+  delete from public.messages where sender_id = me or talent_user_id = me;
+  delete from public.work_items where user_id = me;
+  delete from public.profiles where user_id = me;
+  delete from public.admins where user_id = me;
+  delete from auth.users where id = me;
+end;
+$$;
+grant execute on function public.delete_my_account() to authenticated;
+

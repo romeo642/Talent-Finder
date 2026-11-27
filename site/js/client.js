@@ -1,6 +1,5 @@
 /** One Supabase client. A second connect replaces it so listeners do not pile up. */
 
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 import { STORAGE, SUPABASE_KEY, SUPABASE_URL } from "./config.js";
 
 let client = null;
@@ -11,19 +10,21 @@ export function getClient() {
 }
 
 export function readKeys() {
+  const built = window.TF_SUPABASE || {};
   return {
-    url: SUPABASE_URL || localStorage.getItem(STORAGE.url) || "",
-    key: SUPABASE_KEY || localStorage.getItem(STORAGE.key) || "",
+    url: built.url || SUPABASE_URL || localStorage.getItem(STORAGE.url) || "",
+    key: built.key || SUPABASE_KEY || localStorage.getItem(STORAGE.key) || "",
   };
 }
 
 export function hasBuiltInKeys() {
-  return Boolean(SUPABASE_URL && SUPABASE_KEY);
+  return Boolean(readKeys().url && readKeys().key);
 }
 
 export function connectClient(onUser) {
   const saved = readKeys();
-  if (!saved.url || !saved.key) {
+  const createClient = window.supabase && window.supabase.createClient;
+  if (!saved.url || !saved.key || !createClient) {
     client = null;
     return false;
   }

@@ -2,6 +2,8 @@
 
 import { LIMITS } from "./config.js";
 import { getClient } from "./client.js";
+import { countryCode, fromProfile, fromWork, toProfile, toWork } from "./live-db.js";
+import { talentId } from "./util.js";
 
 function missing() {
   return { data: null, error: { message: "Connect Supabase first." } };
@@ -31,33 +33,44 @@ export async function signOut() {
   return client.auth.signOut();
 }
 
-const PROFILE_COLUMNS = "user_id,display_name,skill,country,place,years,about,photo_url,msg_facebook,msg_instagram,msg_tiktok,msg_x";
+const PROFILE_COLUMNS = "id,full_name,skill,town,description,country_code,talent_id,created_at";
 
 export async function searchProfiles(skill, country) {
   const client = db();
   if (!client) return missing();
   let query = client.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).limit(LIMITS.searchPage);
   if (skill) query = query.ilike("skill", "%" + skill.replace(/[%_]/g, "") + "%");
-  if (country) query = query.eq("country", country);
-  return query;
+  const code = countryCode(country);
+  if (code) query = query.eq("country_code", code);
+  const result = await query;
+  if (result.error) return result;
+  const data = (result.data || []).map(fromProfile).filter((person) => person.skill && person.display_name && !person.hidden);
+  return { data, error: null };
 }
 
 export async function workForPeople(userIds) {
   const client = db();
   if (!client) return missing();
-  return client.from("work_items").select("user_id,kind,title,photo_url").in("user_id", userIds);
+  if (!userIds.length) return { data: [], error: null };
+  const result = await client.from("work_items").select("id,owner_id,title,description,media_url").in("owner_id", userIds);
+  if (result.error) return result;
+  return { data: (result.data || []).map(fromWork), error: null };
 }
 
 export async function loadWork(userId) {
   const client = db();
   if (!client) return missing();
-  return client.from("work_items").select("id,kind,title,body,photo_url").eq("user_id", userId).order("created_at", { ascending: true });
+  const result = await client.from("work_items").select("id,owner_id,title,description,media_url").eq("owner_id", userId).order("created_at", { ascending: true });
+  if (result.error) return result;
+  return { data: (result.data || []).map(fromWork), error: null };
 }
 
 export async function loadOwnProfile(userId) {
   const client = db();
   if (!client) return missing();
-  return client.from("profiles").select("*").eq("user_id", userId).maybeSingle();
+  const result = await client.from("profiles").select(PROFILE_COLUMNS).eq("id", userId).maybeSingle();
+  if (result.error || !result.data) return result;
+  return { data: fromProfile(result.data), error: null };
 }
 
 export async function loadInbox(userId) {
@@ -69,19 +82,22 @@ export async function loadInbox(userId) {
 export async function addWorkItem(row) {
   const client = db();
   if (!client) return missing();
-  return client.from("work_items").insert(row).select("id,kind,title,body,photo_url").single();
+  const result = await client.from("work_items").insert(toWork(row)).select("id,owner_id,title,description,media_url").single();
+  if (result.error) return result;
+  return { data: fromWork(result.data), error: null };
 }
 
 export async function removeWorkItem(id, userId) {
   const client = db();
   if (!client) return missing();
-  return client.from("work_items").delete().eq("id", id).eq("user_id", userId);
+  return client.from("work_items").delete().eq("id", id).eq("owner_id", userId);
 }
 
 export async function saveProfile(row) {
   const client = db();
   if (!client) return missing();
-  return client.from("profiles").upsert(row, { onConflict: "user_id" });
+  const packed = toProfile({ ...row, talent_id: talentId(row.country, row.user_id) });
+  return client.from("profiles").upsert(packed, { onConflict: "id" });
 }
 
 export async function sendMessage(row) {
@@ -93,13 +109,20 @@ export async function sendMessage(row) {
 export async function sendReport(row) {
   const client = db();
   if (!client) return missing();
-  return client.from("reports").insert(row);
+  return client.from("reports").insert({
+    reporter_id: row.reporter_id,
+    reason: row.reason,
+    status: "open",
+    details: row.profile_user_id,
+  });
 }
 
 export async function setProfileHidden(userId, hidden) {
   const client = db();
   if (!client) return missing();
-  return client.from("profiles").update({ hidden }).eq("user_id", userId);
+  const current = await loadOwnProfile(userId);
+  if (current.error || !current.data) return current.error ? current : { data: null, error: { message: "That profile was not found." } };
+  return saveProfile({ ...current.data, user_id: userId, hidden });
 }
 
 export async function listFactors() {
@@ -147,7 +170,12 @@ export async function ownAdminRow(userId) {
 export async function recentReports() {
   const client = db();
   if (!client) return missing();
-  return client.from("reports").select("id,profile_user_id,reason").order("created_at", { ascending: false }).limit(LIMITS.adminList);
+  const result = await client.from("reports").select("id,details,reason").order("created_at", { ascending: false }).limit(LIMITS.adminList);
+  if (result.error) return result;
+  return {
+    data: (result.data || []).map((row) => ({ id: row.id, reason: row.reason, profile_user_id: row.details })),
+    error: null,
+  };
 }
 
 export async function recentMessages() {
@@ -177,11 +205,51 @@ export async function revokeRole(targetEmail) {
 export async function deleteOwnProfile(userId) {
   const client = db();
   if (!client) return missing();
-  return client.from("profiles").delete().eq("user_id", userId);
+  await client.from("work_items").delete().eq("owner_id", userId);
+  return client.from("profiles").delete().eq("id", userId);
 }
 
 export async function deleteAccount() {
   const client = db();
   if (!client) return missing();
   return client.rpc("delete_my_account");
+}
+
+async function sessionToken() {
+  const client = db();
+  if (!client) return "";
+  const { data } = await client.auth.getSession();
+  return data.session?.access_token || "";
+}
+
+export async function loadSubscription(userId) {
+  const client = db();
+  if (!client) return missing();
+  return client.from("subscriptions").select("expires_at").eq("user_id", userId).maybeSingle();
+}
+
+export async function startPayment(currency) {
+  const token = await sessionToken();
+  if (!token) return missing();
+  const response = await fetch("/.netlify/functions/start-payment", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ currency }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) return { data: null, error: { message: body.error || "Payment could not start." } };
+  return { data: body, error: null };
+}
+
+export async function confirmPayment(reference) {
+  const token = await sessionToken();
+  if (!token) return missing();
+  const response = await fetch("/.netlify/functions/verify-payment", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ reference }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) return { data: null, error: { message: body.error || "Payment was not confirmed." } };
+  return { data: body, error: null };
 }
