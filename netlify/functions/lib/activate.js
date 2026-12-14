@@ -1,7 +1,7 @@
 // Shared by verify-payment.js and paystack-webhook.js.
 // Records a payment once, then extends the user's subscription by 365 days.
 
-const { priceOk, nextExpiry } = require("./prices");
+import { nextExpiry, priceOk } from "./prices.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -15,7 +15,7 @@ function sbHeaders(extra = {}) {
   };
 }
 
-async function activate({ userId, reference, amount, currency }) {
+export async function activate({ userId, reference, amount, currency }) {
   const url = process.env.SUPABASE_URL;
 
   if (!UUID.test(userId || "")) return { ok: false, error: "Bad user id" };
@@ -59,5 +59,3 @@ async function activate({ userId, reference, amount, currency }) {
 
   return { ok: true, expires_at: expiresAt };
 }
-
-module.exports = { activate };

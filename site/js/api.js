@@ -15,10 +15,11 @@ function db() {
   return client;
 }
 
-export async function signUp(email, password) {
+export async function signUp(email, password, dob) {
   const client = db();
   if (!client) return missing();
-  return client.auth.signUp({ email, password });
+  const data = dob ? { birth_year: dob.getFullYear(), birth_month: dob.getMonth() + 1, birth_day: dob.getDate() } : {};
+  return client.auth.signUp({ email, password, options: { data } });
 }
 
 export async function signIn(email, password) {
@@ -35,11 +36,12 @@ export async function signOut() {
 
 const PROFILE_COLUMNS = "id,full_name,skill,town,description,country_code,talent_id,created_at";
 
-export async function searchProfiles(skill, country) {
+export async function searchProfiles(skill, country, offset = 0) {
   const client = db();
   if (!client) return missing();
-  let query = client.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).limit(LIMITS.searchPage);
-  if (skill) query = query.ilike("skill", "%" + skill.replace(/[%_]/g, "") + "%");
+  const from = Math.max(0, offset);
+  let query = client.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).range(from, from + LIMITS.searchPage - 1);
+  if (skill) query = query.ilike("skill", skill.replace(/[%_]/g, "") + "%");
   const code = countryCode(country);
   if (code) query = query.eq("country_code", code);
   const result = await query;
@@ -48,11 +50,33 @@ export async function searchProfiles(skill, country) {
   return { data, error: null };
 }
 
+export async function saveAcknowledgement(userId) {
+  const client = db();
+  if (!client) return missing();
+  return client.from("hirer_acknowledgements").upsert({ user_id: userId }, { onConflict: "user_id" });
+}
+
+export async function hasAcknowledgement(userId) {
+  const client = db();
+  if (!client) return false;
+  const result = await client.from("hirer_acknowledgements").select("user_id").eq("user_id", userId).maybeSingle();
+  return !result.error && !!result.data;
+}
+
+export async function activeSubscriptionIds(userIds) {
+  const client = db();
+  if (!client || !userIds.length) return new Set();
+  const result = await client.from("subscriptions").select("user_id,expires_at").in("user_id", userIds);
+  if (result.error) return new Set();
+  const now = Date.now();
+  return new Set((result.data || []).filter((row) => new Date(row.expires_at).getTime() > now).map((row) => row.user_id));
+}
+
 export async function workForPeople(userIds) {
   const client = db();
   if (!client) return missing();
   if (!userIds.length) return { data: [], error: null };
-  const result = await client.from("work_items").select("id,owner_id,title,description,media_url").in("owner_id", userIds);
+  const result = await client.from("work_items").select("id,owner_id,title,description,media_url").in("owner_id", userIds).order("created_at", { ascending: false }).limit(userIds.length * LIMITS.sharePhotos);
   if (result.error) return result;
   return { data: (result.data || []).map(fromWork), error: null };
 }
@@ -60,7 +84,7 @@ export async function workForPeople(userIds) {
 export async function loadWork(userId) {
   const client = db();
   if (!client) return missing();
-  const result = await client.from("work_items").select("id,owner_id,title,description,media_url").eq("owner_id", userId).order("created_at", { ascending: true });
+  const result = await client.from("work_items").select("id,owner_id,title,description,media_url").eq("owner_id", userId).order("created_at", { ascending: false }).limit(LIMITS.maxPhotos + LIMITS.maxNotes);
   if (result.error) return result;
   return { data: (result.data || []).map(fromWork), error: null };
 }
@@ -73,10 +97,26 @@ export async function loadOwnProfile(userId) {
   return { data: fromProfile(result.data), error: null };
 }
 
+function plainError(error) {
+  const message = error && error.message ? error.message : "";
+  if (/schema cache|does not exist|PGRST205/i.test(message)) {
+    return { data: null, error: { message: "That part is not turned on in the database yet. Run the setup SQL once." } };
+  }
+  return { data: null, error };
+}
+
 export async function loadInbox(userId) {
   const client = db();
   if (!client) return missing();
-  return client.from("messages").select("id,body,created_at").eq("talent_user_id", userId).order("created_at", { ascending: false }).limit(LIMITS.inbox);
+  const result = await client.from("messages").select("id,body,created_at").eq("talent_user_id", userId).order("created_at", { ascending: false }).limit(LIMITS.inbox);
+  if (result.error) {
+    const plain = plainError(result.error);
+    if (plain.error && /not turned on/.test(plain.error.message)) {
+      return { data: [], error: null };
+    }
+    return plain;
+  }
+  return result;
 }
 
 export async function addWorkItem(row) {
@@ -103,7 +143,15 @@ export async function saveProfile(row) {
 export async function sendMessage(row) {
   const client = db();
   if (!client) return missing();
-  return client.from("messages").insert(row).select("id").single();
+  const result = await client.from("messages").insert(row).select("id").single();
+  if (result.error) {
+    const plain = plainError(result.error);
+    if (plain.error && /not turned on/.test(plain.error.message)) {
+      return { data: null, error: { message: "The message was not saved. The messages table still has to be created in Supabase." } };
+    }
+    return plain;
+  }
+  return result;
 }
 
 export async function sendReport(row) {
@@ -111,9 +159,10 @@ export async function sendReport(row) {
   if (!client) return missing();
   return client.from("reports").insert({
     reporter_id: row.reporter_id,
+    reported_profile_id: row.profile_user_id,
     reason: row.reason,
     status: "open",
-    details: row.profile_user_id,
+    details: row.reason,
   });
 }
 
@@ -164,16 +213,18 @@ export async function assuranceLevel() {
 export async function ownAdminRow(userId) {
   const client = db();
   if (!client) return missing();
-  return client.from("admins").select("role").eq("user_id", userId).maybeSingle();
+  const result = await client.from("admins").select("role").eq("user_id", userId).maybeSingle();
+  if (result.error) return plainError(result.error);
+  return result;
 }
 
 export async function recentReports() {
   const client = db();
   if (!client) return missing();
-  const result = await client.from("reports").select("id,details,reason").order("created_at", { ascending: false }).limit(LIMITS.adminList);
+  const result = await client.from("reports").select("id,reported_profile_id,reason").order("created_at", { ascending: false }).limit(LIMITS.adminList);
   if (result.error) return result;
   return {
-    data: (result.data || []).map((row) => ({ id: row.id, reason: row.reason, profile_user_id: row.details })),
+    data: (result.data || []).map((row) => ({ id: row.id, reason: row.reason, profile_user_id: row.reported_profile_id })),
     error: null,
   };
 }
@@ -225,7 +276,9 @@ async function sessionToken() {
 export async function loadSubscription(userId) {
   const client = db();
   if (!client) return missing();
-  return client.from("subscriptions").select("expires_at").eq("user_id", userId).maybeSingle();
+  const result = await client.from("subscriptions").select("expires_at").eq("user_id", userId).maybeSingle();
+  if (result.error) return plainError(result.error);
+  return result;
 }
 
 export async function startPayment(currency) {

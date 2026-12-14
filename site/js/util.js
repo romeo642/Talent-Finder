@@ -22,7 +22,7 @@ export function validHandle(value) {
 }
 
 export function talentId(country, userId) {
-  const prefix = country === "Zambia" ? "ZM" : "GH";
+  const prefix = country === "Zambia" ? "ZM" : country === "Nigeria" ? "NG" : "GH";
   return prefix + "-" + String(userId || "").replace(/-/g, "").slice(0, 8).toUpperCase();
 }
 

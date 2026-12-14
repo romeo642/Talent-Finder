@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index, follow" />
   <title>Talent Finder | Find Skilled Local Talent Near You</title>
-  <meta name="description" content="Find a plumber, electrician, carpenter or tutor near you in Ghana and Zambia. Open a Talent ID, check the work, and hire a skilled hand. Start free today." />
+  <meta name="description" content="Find a plumber, electrician, carpenter or tutor near you in Ghana, Zambia, and Nigeria. Open a Talent ID, check the work, and hire a skilled hand. Start free today." />
   <link rel="canonical" href="https://talentfinder2026.netlify.app/" />
   <meta name="theme-color" content="#0c7f86" />
   <link rel="icon" href="logo.jpg" />
@@ -44,7 +44,7 @@
       "name": "Talent Finder",
       "url": "https://talentfinder2026.netlify.app/",
       "logo": "https://talentfinder2026.netlify.app/logo.jpg",
-      "areaServed": ["GH", "ZM"],
+      "areaServed": ["GH", "ZM", "NG"],
       "description": "Talent Finder helps a home, a factory, or a company find skilled local talent."
     }
   </script>
@@ -185,7 +185,7 @@
 
     <section id="about-finder">
       <h2>What Talent Finder is</h2>
-      <p>Talent Finder is a public directory of skilled hands in Ghana and Zambia. A home, a factory, or a company searches a trade, opens a Talent ID, and looks at photos of finished work.</p>
+      <p>Talent Finder is a public directory of skilled hands in Ghana, Zambia, and Nigeria. A home, a factory, or a company searches a trade, opens a Talent ID, and looks at photos of finished work.</p>
       <h2 style="margin-top:16px">How it works</h2>
       <p>A skilled person posts a name, a skill, a town, and photos of their own work. They receive a Talent ID. A hirer searches that skill, agrees to check the person, and only then sees the messaging IDs the talent chose to show.</p>
       <h2 style="margin-top:16px">Who it is for</h2>
@@ -197,7 +197,7 @@
       <h3 style="margin:14px 0 4px;font-weight:500">Does Talent Finder check the person?</h3>
       <p>No. It shows the work the person posted. You must check the skill yourself before you hire.</p>
       <h3 style="margin:14px 0 4px;font-weight:500">Which countries are listed?</h3>
-      <p>Ghana and Zambia.</p>
+      <p>Ghana, Zambia, and Nigeria.</p>
       <h3 style="margin:14px 0 4px;font-weight:500">What is public on a Talent ID?</h3>
       <p>The name, skill, town, years, a description, photos of the work, and the messaging IDs the person turns on. An email address, a phone number, and an identity document are not shown.</p>
     </section>
@@ -223,11 +223,11 @@
       <h2>Privacy notice</h2>
       <p class="muted">Read this before you create an account.</p>
       <div class="muted" style="margin-top:10px">
-        <p>Talent Finder is a directory of work for Ghana and Zambia. We collect your email and password so you can sign in, and the profile you choose to publish: name, skill, country, town, years, a description, a photo of finished work, and an optional social link.</p>
-        <p style="margin-top:8px">We use this to show your work to people in Ghana and Zambia and to let you delete it. We calculate your age on this page and then discard the date. We do not save a date of birth.</p>
+        <p>Talent Finder is a directory of work for Ghana, Zambia, and Nigeria. We collect your email and password so you can sign in, and the profile you choose to publish: name, skill, country, town, years, a description, a photo of finished work, and an optional social link.</p>
+        <p style="margin-top:8px">We use this to show your work to people in Ghana, Zambia, and Nigeria and to let you delete it. We calculate your age on this page and then discard the date. We do not save a date of birth.</p>
         <p style="margin-top:8px">Supabase stores the account and the profile. The profile and work photo are public. Your email and password are not shown on the profile.</p>
         <p style="margin-top:8px">To delete it, sign in and press Delete my account. That removes the talent post, the photos, the job records, and, after the SQL below has been run, the login as well.</p>
-        <p style="margin-top:8px">The subscription is GHC 20 a year in Ghana and ZMW 35 a year in Zambia. Those are the same value. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
+        <p style="margin-top:8px">The subscription is GHC 20 a year in Ghana and ZMW 35 a year in Zambia. Nigeria is NGN 587 a year, equal to GHC 5. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
       </div>
     </section>
 
@@ -259,7 +259,7 @@
           <label style="margin-top:10px">Calendar
             <input id="dob-cal" type="date" />
           </label>
-          <p id="fee-auth" class="muted" style="margin-top:10px">The subscription is GHC 20 a year in Ghana, or ZMW 35 a year in Zambia.</p>
+          <p id="fee-auth" class="muted" style="margin-top:10px">The subscription is GHC 20 a year in Ghana, ZMW 35 a year in Zambia, or NGN 587 a year in Nigeria.</p>
           <label class="check" style="margin-top:12px">
             <input id="privacy-ok" type="checkbox" />
             <span>I have read the privacy notice.</span>
@@ -378,11 +378,12 @@
 
     <section id="pay-card" hidden>
       <h2>Yearly subscription</h2>
-      <p id="pay-note" class="muted">GHC 20 a year in Ghana, or ZMW 35 a year in Zambia. Paystack takes the payment. The app does not store a card number.</p>
+      <p id="pay-note" class="muted">GHC 20 a year in Ghana, ZMW 35 a year in Zambia, or NGN 587 a year in Nigeria. Paystack takes the payment. The app does not store a card number.</p>
       <label style="margin-top:12px">Currency
         <select id="pay-currency">
           <option value="GHS">Ghana — GHC 20</option>
           <option value="ZMW">Zambia — ZMW 35</option>
+          <option value="NGN">Nigeria — NGN 587</option>
         </select>
       </label>
       <div class="actions">
@@ -444,7 +445,7 @@
       <div class="actions">
         <button id="add-record" class="secondary" type="button">Add this record</button>
       </div>
-      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. The subscription is GHC 20 a year in Ghana and ZMW 35 a year in Zambia. Health, vet, and childcare skills are not listed.</p>
+      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. The subscription is GHC 20 a year in Ghana, ZMW 35 a year in Zambia, and NGN 587 a year in Nigeria. Health, vet, and childcare skills are not listed.</p>
       <label class="check" style="margin-top:12px">
         <input id="photo-ok" type="checkbox" />
         <span>These photos and records are of my own work. They do not show a child, a patient, an identity card, or the inside of someone else's home.</span>

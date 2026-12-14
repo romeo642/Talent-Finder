@@ -44,7 +44,7 @@ export function wireShareLinks() {
 }
 
 function messagingLinks(person, open) {
-  if (!open) return "<p class='muted' style='margin-top:8px'>Messaging IDs stay hidden until you confirm you will check this person yourself.</p>";
+  if (!open) return "<p class='muted' style='margin-top:8px'>" + esc(MESSAGES.contactsLocked) + "</p>";
   const rows = [
     ["Facebook", person.msg_facebook, "https://www.facebook.com/"],
     ["Instagram", person.msg_instagram, "https://www.instagram.com/"],
@@ -68,17 +68,21 @@ function cardShare(person) {
     + "</div>";
 }
 
-export function renderResults(people, byUser, diligence) {
+export function renderResults(people, byUser, openIds) {
   const box = $("results");
+  const allowed = openIds instanceof Set ? openIds : new Set();
   box.innerHTML = people.map((person) => {
     const photos = (byUser[person.user_id] || []).filter((item) => item.photo_url).slice(0, LIMITS.sharePhotos);
     const notes = (byUser[person.user_id] || []).filter((item) => item.kind === "note").slice(0, LIMITS.shareNotes);
     const images = photos.length
       ? photos.map((item) => "<img alt='Photo of finished " + esc(person.skill) + " work in " + esc(person.place) + "' src='" + esc(item.photo_url) + "' loading='lazy' />").join("")
-      : "<img alt='Photo of finished " + esc(person.skill) + " work in " + esc(person.place) + "' src='" + esc(person.photo_url || "") + "' loading='lazy' />";
+      : person.photo_url
+        ? "<img alt='Photo of finished " + esc(person.skill) + " work in " + esc(person.place) + "' src='" + esc(person.photo_url) + "' loading='lazy' />"
+        : "<p class='muted'>No photo of the work yet.</p>";
     const records = notes.map((item) => "<p class='muted'>" + esc(item.title) + "</p>").join("");
-    const contact = messagingLinks(person, diligence);
-    const messageButton = diligence ? "<button type='button' class='secondary message' data-id='" + esc(person.user_id) + "' data-name='" + esc(person.display_name) + "'>Message this Talent ID</button>" : "";
+    const open = allowed.has(person.user_id);
+    const contact = messagingLinks(person, open);
+    const messageButton = open ? "<button type='button' class='secondary message' data-id='" + esc(person.user_id) + "' data-name='" + esc(person.display_name) + "'>Message this Talent ID</button>" : "";
     return "<article class='person'>" + images + "<div><p class='skill'>" + esc(person.skill) + "</p><h3 style='margin:4px 0'>" + esc(person.display_name) + "</h3><p class='muted'>Talent ID " + esc(talentId(person.country, person.user_id)) + " · " + esc(person.years) + " years · " + esc(person.place) + ", " + esc(person.country) + "</p><p style='margin-top:8px'>" + esc(person.about) + "</p>" + records + contact + "<p class='muted' style='margin-top:8px'>Do your own due diligence before you hire.</p>" + cardShare(person) + "<div class='actions'><button type='button' class='secondary report' data-id='" + esc(person.user_id) + "' data-name='" + esc(person.display_name) + "'>Report this profile</button>" + messageButton + "</div></div></article>";
   }).join("");
 }

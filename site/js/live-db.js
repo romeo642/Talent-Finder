@@ -2,12 +2,15 @@
 
 export function countryCode(name) {
   if (name === "Zambia" || name === "ZM") return "ZM";
+  if (name === "Nigeria" || name === "NG") return "NG";
   if (name === "Ghana" || name === "GH") return "GH";
   return "";
 }
 
 export function countryName(code) {
-  return code === "ZM" ? "Zambia" : "Ghana";
+  if (code === "ZM") return "Zambia";
+  if (code === "NG") return "Nigeria";
+  return "Ghana";
 }
 
 function marker(row) {

@@ -1,9 +1,9 @@
 // POST /.netlify/functions/start-payment
 // Headers: Authorization: Bearer <user's Supabase access token>
-// Body: { "currency": "GHS" | "ZMW" }
+// Body: { "currency": "GHS" | "ZMW" | "NGN" }
 // The Paystack secret stays on the server. The browser only receives a checkout URL.
 
-const { PRICES } = require("./lib/prices");
+import { PRICES } from "./lib/prices.js";
 
 const reply = (statusCode, body) => ({
   statusCode,
@@ -18,7 +18,7 @@ function originOf(event) {
   return proto + "://" + host;
 }
 
-exports.handler = async (event) => {
+export async function handler(event) {
   if (event.httpMethod !== "POST") return reply(405, { error: "Use POST" });
   if (!process.env.PAYSTACK_SECRET_KEY || !process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return reply(503, { error: "Paystack is not configured on the server yet." });
@@ -65,4 +65,4 @@ exports.handler = async (event) => {
     return reply(502, { error: result.message || "Paystack did not start the payment." });
   }
   return reply(200, { authorization_url: result.data.authorization_url, reference });
-};
+}

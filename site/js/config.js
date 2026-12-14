@@ -3,7 +3,14 @@
 export const SUPABASE_URL = "https://fgwizmxsywnteaigdplx.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_jPtS5iBQM7n5EQXgtxu5Zw_9Ezk1Ley";
 
-export const COUNTRIES = ["Ghana", "Zambia"];
+export const COUNTRIES = ["Ghana", "Zambia", "Nigeria"];
+
+/** Yearly fee in the smallest unit. Nigeria is GHC 5 at 117.41 naira per cedi on 30 Nov 2026. */
+export const COUNTRY_FEES = {
+  Ghana: { code: "GH", currency: "GHS", amount: 2000, label: "GHC 20" },
+  Zambia: { code: "ZM", currency: "ZMW", amount: 3500, label: "ZMW 35" },
+  Nigeria: { code: "NG", currency: "NGN", amount: 58700, label: "NGN 587" },
+};
 
 export const SKILLS = [
   "Home tutor", "Gardener", "Painter", "Plumber", "Electrician", "Carpenter", "Welder", "Tailor",
@@ -14,7 +21,7 @@ export const SKILLS = [
 ];
 
 export const LIMITS = {
-  searchPage: 40,
+  searchPage: 20,
   inbox: 20,
   adminList: 30,
   maxPhotos: 4,
@@ -51,8 +58,16 @@ export const MESSAGES = {
   badDob: "Type a real day, month, and year of birth.",
   signedIn: "Signed in.",
   signedOut: "Signed out.",
-  accountCreated: "Account created. The subscription is GHC 20 a year in Ghana, or ZMW 35 in Zambia. Confirm the email, then sign in.",
-  accountCreatedLive: "Account created. The subscription is GHC 20 a year in Ghana, or ZMW 35 in Zambia.",
+  accountCreated: "Account created. The subscription is GHC 20 a year in Ghana, ZMW 35 in Zambia, or NGN 587 in Nigeria. Confirm the email, then sign in.",
+  accountCreatedLive: "Account created. The subscription is GHC 20 a year in Ghana, ZMW 35 in Zambia, or NGN 587 in Nigeria.",
+  signUpFailed: "Sign-up did not finish. Check the email and password, wait a moment, and try again.",
+  signingUp: "Creating your account…",
+  searching: "Searching…",
+  showMore: "Show more",
+  moreFailed: "More results did not load. Try again.",
+  savingPhoto: "Saving the photo…",
+  openingPay: "Opening Paystack…",
+  contactsLocked: "Messaging IDs stay hidden until you are signed in, you have accepted the check, and that Talent ID has an active yearly subscription.",
   diligenceSearch: "Tick the due diligence box before you search. You must check the person yourself.",
   diligenceResults: "Tick the due diligence box to see talent posts. You must check the person yourself before you hire.",
   connectToSearch: "Connect Supabase to search.",
@@ -60,6 +75,7 @@ export const MESSAGES = {
   signInPhoto: "Sign in before you add a photo.",
   photoCap: "You can keep up to 4 photos. Remove one first.",
   photoAdded: "Photo added. It is of your own work only if you confirmed that below.",
+  photoFailed: "The photo was not saved. Use a clear JPG, PNG, or WEBP photo of the finished work, then try again.",
   signInFirst: "Sign in first.",
   noteShort: "Describe the job in at least 8 characters.",
   noteCap: "You can keep up to 8 job records. Remove one first.",
@@ -69,7 +85,7 @@ export const MESSAGES = {
   photoConfirm: "Confirm that the photos and records are of your own work, with no child, patient, identity card, or the inside of a home.",
   blockedSkill: "Health, vet, and childcare listings are not allowed.",
   badHandle: "A messaging ID can use letters, numbers, dots, and underscores only.",
-  badCountry: "Choose Ghana or Zambia.",
+  badCountry: "Choose Ghana, Zambia, or Nigeria.",
   signInReport: "Sign in to report a profile.",
   signInMessage: "Sign in to send a message.",
   diligenceMessage: "Confirm due diligence before you message anyone.",

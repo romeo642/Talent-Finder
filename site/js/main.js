@@ -1,4 +1,4 @@
-/** Starts the page. The Supabase library loads only when this module loads. */
+/** Starts the page. Prices and countries live in config.js as COUNTRY_FEES. */
 
 import { MESSAGES } from "./config.js";
 import { fillLists, loadSchemaText, say, wireShareLinks } from "./ui.js";

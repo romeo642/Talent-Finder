@@ -1,4 +1,5 @@
 import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { extname, join, normalize } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
@@ -32,6 +33,7 @@ function hasGlobbedMigrations(root: string): boolean {
  */
 function talentSitePlugin(): Plugin {
   const root = join(process.cwd(), "site");
+  const functionsRoot = join(process.cwd(), "netlify", "functions");
   const types: Record<string, string> = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -50,8 +52,39 @@ function talentSitePlugin(): Plugin {
     name: "talent-finder-site",
     apply: "serve",
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const pathOnly = (req.url || "/").split("?")[0] || "/";
+        if (pathOnly.startsWith("/.netlify/functions/")) {
+          const name = pathOnly.slice("/.netlify/functions/".length).replace(/[^a-z0-9-]/gi, "");
+          const file = join(functionsRoot, name + ".js");
+          if (!name || !file.startsWith(functionsRoot) || !existsSync(file)) {
+            res.statusCode = 404;
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify({ error: "That server function is not here." }));
+            return;
+          }
+          try {
+            const chunks: Buffer[] = [];
+            for await (const chunk of req) chunks.push(Buffer.from(chunk));
+            const mod = await import(pathToFileURL(file).href);
+            const out = await mod.handler({
+              httpMethod: req.method || "GET",
+              headers: req.headers,
+              body: Buffer.concat(chunks).toString("utf8"),
+              path: pathOnly,
+            });
+            res.statusCode = out.statusCode || 200;
+            const headers = out.headers || { "Content-Type": "application/json" };
+            for (const [key, value] of Object.entries(headers)) res.setHeader(key, String(value));
+            res.end(out.body || "");
+          } catch (err) {
+            console.error("[talent-finder] function failed", err);
+            res.statusCode = 500;
+            res.setHeader("Content-Type", "application/json");
+            res.end(JSON.stringify({ error: "The server function failed." }));
+          }
+          return;
+        }
         if (
           pathOnly.startsWith("/@") ||
           pathOnly.startsWith("/src/") ||

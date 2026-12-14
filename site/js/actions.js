@@ -28,7 +28,11 @@ function lockSignup() {
   setMode("in");
 }
 
-async function search() {
+let listed = [];
+let listToken = 0;
+const photoCache = {};
+
+async function search(reset = true) {
   const box = $("results");
   if (!getClient()) {
     box.innerHTML = "<p class='muted'>" + MESSAGES.connectToSearch + "</p>";
@@ -38,26 +42,48 @@ async function search() {
     box.innerHTML = "<p class='muted'>" + MESSAGES.diligenceResults + "</p>";
     return;
   }
+  if (reset) {
+    listed = [];
+    listToken += 1;
+  }
+  const token = listToken;
   const skill = $("q").value.trim();
   const country = $("country-filter").value;
-  const { data, error } = await api.searchProfiles(skill, country);
+  const offset = listed.length;
+  if (reset) box.innerHTML = "<p class='muted'>" + esc(MESSAGES.searching) + "</p>";
+  const { data, error } = await api.searchProfiles(skill, country, offset);
+  if (token !== listToken) return;
   if (error) {
     box.innerHTML = "<p class='note'>" + esc(error.message) + MESSAGES.tableHint + "</p>";
     return;
   }
   if (!data || !data.length) {
-    box.innerHTML = "<p class='muted'>" + MESSAGES.noneListed + "</p>";
+    if (!listed.length) box.innerHTML = "<p class='muted'>" + MESSAGES.noneListed + "</p>";
     return;
   }
+  listed = listed.concat(data);
   const ids = data.map((person) => person.user_id);
   const extra = await api.workForPeople(ids);
-  const byUser = {};
+  if (token !== listToken) return;
   (extra.data || []).forEach((item) => {
-    if (!byUser[item.user_id]) byUser[item.user_id] = [];
-    byUser[item.user_id].push(item);
+    if (item.photo_url && item.photo_url.length > 120000) item.photo_url = "";
+    if (!photoCache[item.user_id]) photoCache[item.user_id] = [];
+    photoCache[item.user_id].push(item);
   });
-  renderResults(data, byUser, $("diligence").checked);
-  writeTalentSchema(data);
+  const acknowledged = state.user ? await api.hasAcknowledgement(state.user.id) : false;
+  const openIds = acknowledged ? await api.activeSubscriptionIds(listed.map((person) => person.user_id)) : new Set();
+  if (token !== listToken) return;
+  renderResults(listed, photoCache, openIds);
+  writeTalentSchema(listed.slice(0, LIMITS.searchPage));
+  if (data.length === LIMITS.searchPage) {
+    const more = document.createElement("button");
+    more.type = "button";
+    more.className = "secondary";
+    more.textContent = MESSAGES.showMore;
+    more.style.marginTop = "12px";
+    more.onclick = () => search(false);
+    box.appendChild(more);
+  }
 }
 
 async function loadInbox() {
@@ -262,9 +288,13 @@ export function bind() {
       $("dob-month").value = "";
       $("dob-year").value = "";
       $("dob-cal").value = "";
-      const result = await api.signUp(email, password);
-      if (result.error) return say(result.error.message);
-      say(result.data.session ? MESSAGES.accountCreatedLive : MESSAGES.accountCreated);
+      say(MESSAGES.signingUp);
+      const result = await api.signUp(email, password, dob);
+      if (result.error) {
+        const detail = /already/i.test(result.error.message || "") ? " This email already has an account. Sign in instead." : "";
+        return say(MESSAGES.signUpFailed + detail);
+      }
+      say(result.data && result.data.session ? MESSAGES.accountCreatedLive : MESSAGES.accountCreated);
       return;
     }
     const result = await api.signIn(email, password);
@@ -279,6 +309,7 @@ export function bind() {
     if (!getClient() || !state.user) return say(MESSAGES.connectFirst);
     const button = $("pay-now");
     button.disabled = true;
+    say(MESSAGES.openingPay);
     const started = await api.startPayment($("pay-currency").value);
     button.disabled = false;
     if (started.error) return say(started.error.message);
@@ -289,9 +320,12 @@ export function bind() {
     if (!$("diligence").checked) return say(MESSAGES.diligenceSearch);
     search();
   };
-  $("diligence").onchange = () => {
+  $("diligence").onchange = async () => {
     sessionStorage.setItem(STORAGE.diligence, $("diligence").checked ? "1" : "");
-    if ($("diligence").checked) search();
+    if ($("diligence").checked) {
+      if (state.user) await api.saveAcknowledgement(state.user.id);
+      search();
+    }
   };
   if (sessionStorage.getItem(STORAGE.diligence) === "1") $("diligence").checked = true;
   $("photo").onchange = async (event) => {
@@ -301,6 +335,7 @@ export function bind() {
     if (!getClient() || !state.user) return say(MESSAGES.signInPhoto);
     if (state.workItems.filter((item) => item.kind === "photo").length >= LIMITS.maxPhotos) return say(MESSAGES.photoCap);
     try {
+      say(MESSAGES.savingPhoto);
       const photo = await compress(file);
       const { data, error } = await api.addWorkItem({
         user_id: state.user.id,
@@ -309,7 +344,7 @@ export function bind() {
         body: "",
         photo_url: photo,
       });
-      if (error) return say(error.message);
+      if (error) return say(MESSAGES.photoFailed);
       state.workItems.push(data);
       state.photoData = photo;
       renderWork(state.workItems);
