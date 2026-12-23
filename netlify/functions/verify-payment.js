@@ -3,6 +3,7 @@
 // Body: { "reference": "..." }
 
 import { activate } from "./lib/activate.js";
+import { sendSms } from "./lib/textbee.js";
 
 const reply = (statusCode, body) => ({
   statusCode,
@@ -52,5 +53,11 @@ export async function handler(event) {
     amount: result.data.amount,
     currency: result.data.currency,
   });
+  if (out.ok && user.phone) {
+    await sendSms(
+      [user.phone],
+      "Talent Finder payment received. Reference " + result.data.reference + ". Paid until " + out.expires_at + ".",
+    ).catch(() => {});
+  }
   return out.ok ? reply(200, out) : reply(400, out);
 }

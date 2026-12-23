@@ -57,6 +57,7 @@ export function fromProfile(row) {
     msg_x: found ? found[5] : "",
     hidden: Boolean(found && found[6] === "1"),
     talent_id: row.talent_id || "",
+    role: row.role || "talent",
     created_at: row.created_at,
   };
 }

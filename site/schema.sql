@@ -328,4 +328,27 @@ create policy "work photo delete own" on storage.objects
 for delete to authenticated
 using (bucket_id = 'work-photos' and owner = auth.uid());
 
+create table if not exists public.roles (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  role text not null check (role in ('super_admin', 'content_admin', 'support')),
+  created_at timestamptz not null default now()
+);
+alter table public.roles enable row level security;
+drop policy if exists "roles self read aal2" on public.roles;
+create policy "roles self read aal2" on public.roles
+for select to authenticated
+using (user_id = auth.uid() and coalesce(auth.jwt()->>'aal', '') = 'aal2');
+
+create table if not exists public.audit_logs (
+  id bigint generated always as identity primary key,
+  actor_id uuid,
+  action text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.audit_logs enable row level security;
+drop policy if exists "audit owner read" on public.audit_logs;
+create policy "audit owner read" on public.audit_logs
+for select to authenticated
+using (public.is_owner());
+
 notify pgrst, 'reload schema';

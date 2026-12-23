@@ -7,9 +7,9 @@
   <title>Talent Finder | Find Skilled Local Talent Near You</title>
   <meta name="description" content="Find a plumber, electrician, carpenter or tutor near you in Ghana, Zambia, and Nigeria. Open a Talent ID, check the work, and hire a skilled hand. Start free today." />
   <link rel="canonical" href="https://talentfinder2026.netlify.app/" />
-  <meta name="theme-color" content="#0c7f86" />
-  <link rel="icon" href="logo.jpg" />
-  <link rel="apple-touch-icon" href="logo.jpg" />
+  <meta name="theme-color" content="#F1EDE6" />
+  <link rel="icon" href="logo.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Talent Finder" />
   <meta property="og:title" content="Talent Finder | Find Skilled Local Talent Near You" />
@@ -80,7 +80,7 @@
       backdrop-filter: blur(10px);
     }
     .brand { display: flex; gap: 10px; align-items: center; min-width: 0; }
-    .mark { width: 44px; height: 44px; border-radius: 14px; object-fit: cover; flex: none; background: #fff; }
+    .mark { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; flex: none; background: #D4923A; }
     h1 { font-size: 18px; line-height: 1.05; margin: 0; }
     .slogan { margin: 2px 0 0; color: var(--teal); font-family: var(--sans); font-size: 12px; font-weight: 600; }
     .head-actions { display: flex; gap: 6px; flex: none; }
@@ -106,7 +106,7 @@
     .row { display: grid; gap: 10px; grid-template-columns: 1fr; }
     label { display: grid; gap: 6px; font-size: 16px; font-weight: 650; }
     input, select, textarea {
-      width: 100%; border: 1px solid var(--line); background: #fff; color: var(--ink);
+      width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
       border-radius: 14px; min-height: 48px; padding: 12px 14px; font: 16px/1.4 var(--sans);
     }
     textarea { min-height: 96px; resize: vertical; }
@@ -153,7 +153,7 @@
 <body>
   <header>
     <div class="brand">
-      <img class="mark" src="logo.jpg" alt="Talent Finder logo" width="44" height="44" />
+      <img class="mark" src="logo.svg" alt="Talent Finder" width="48" height="48" />
       <div>
         <h1>Talent Finder</h1>
         <p class="slogan">The right hands, one tap away</p>
@@ -164,6 +164,7 @@
     </div>
   </header>
   <main>
+    <p id="status" class="note" hidden></p>
     <section class="ad" aria-label="Advertisement">
       <p class="kicker">Advertisement</p>
       <h2>Find a skilled hand near you</h2>
@@ -204,19 +205,18 @@
 
     <section id="connect" hidden>
       <h2>Connect Supabase</h2>
-      <p class="muted">Paste your project URL and publishable key. They stay in this browser. The key must be the publishable (anon) key, never the secret key.</p>
+      <p class="muted">This stays off the public page. The app already uses the publishable key. Never paste the secret key.</p>
       <div class="row two" style="margin-top:12px">
         <label>Project URL
           <input id="sb-url" placeholder="https://xxxx.supabase.co" autocomplete="off" />
         </label>
         <label>Publishable key
-          <input id="sb-key" placeholder="sb_publishable_... or anon key" autocomplete="off" />
+          <input id="sb-key" placeholder="sb_publishable_..." autocomplete="off" />
         </label>
       </div>
       <div class="actions">
         <button id="save-keys" type="button">Save and connect</button>
       </div>
-      <p id="status" class="note" style="margin-top:12px" hidden></p>
     </section>
 
     <section id="privacy">
@@ -237,12 +237,26 @@
         <button type="button" id="tab-up" class="secondary">Sign up</button>
       </div>
       <form id="auth-form" class="row">
+        <div id="role-pick" class="actions" hidden>
+          <button type="button" id="role-talent">I am a talent</button>
+          <button type="button" id="role-hirer" class="secondary">I am a hirer</button>
+        </div>
+        <label id="name-label" hidden>Full name
+          <input id="full-name" autocomplete="name" />
+        </label>
         <label>Email
           <input id="email" type="email" required autocomplete="username" />
+        </label>
+        <label id="phone-label" hidden>Phone
+          <input id="phone" type="tel" placeholder="+233..." autocomplete="tel" />
         </label>
         <label>Password
           <input id="password" type="password" required minlength="6" autocomplete="current-password" />
         </label>
+        <p id="strength" class="muted" hidden></p>
+        <label class="check" id="show-password-label"><input id="show-password" type="checkbox" /> <span>Show password</span></label>
+        <label class="check" id="remember-label"><input id="remember" type="checkbox" checked /> <span>Remember me</span></label>
+        <button id="forgot" class="ghost" type="button">Forgot password</button>
         <div id="dob-fields" hidden>
           <p class="muted">Date of birth. Type the day, month, and year, or pick the date on the calendar.</p>
           <div class="dob" style="margin-top:10px">

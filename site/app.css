@@ -44,9 +44,11 @@ body[data-view="about"] main > [data-v]:not([data-v="about"]) { display: none !i
 }
 #q {
   padding-left: 46px;
-  background:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7F87' stroke-width='2.2'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4 4'/></svg>") 14px 50% / 20px no-repeat,
-    #fff;
+  background-color: var(--card);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E7F87' stroke-width='2.2'><circle cx='11' cy='11' r='6.5'/><path d='M16 16l4 4'/></svg>");
+  background-repeat: no-repeat;
+  background-position: 14px 50%;
+  background-size: 20px;
 }
 #q:focus { animation: lens 1.4s ease; }
 
@@ -104,19 +106,6 @@ details.dev > summary { cursor: pointer; min-height: 44px; }
   body[data-view="find"] #quick { grid-column: 1; position: sticky; top: 76px; }
   body[data-view="find"] main > section[data-v="find"] { grid-column: 2; }
   body[data-view="find"] .notice { grid-column: 1 / -1; }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #10192b;
-    --card: #182338;
-    --ink: #F1EDE6;
-    --muted: #c5d0dc;
-    --line: #2c3c55;
-    --peach: #3a2a22;
-  }
-  input, select, textarea, #q { background-color: #10192b; color: var(--ink); }
-  .head-actions > button, #quick .chips button { background: #10192b; color: var(--ink); }
 }
 
 @keyframes lens {

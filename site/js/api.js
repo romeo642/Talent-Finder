@@ -22,10 +22,19 @@ export async function signUp(email, password, dob) {
   return client.auth.signUp({ email, password, options: { data } });
 }
 
-export async function signIn(email, password) {
+export async function signIn(email, password, remember = true) {
   const client = db();
   if (!client) return missing();
-  return client.auth.signInWithPassword({ email, password });
+  const result = await client.auth.signInWithPassword({ email, password });
+  if (!result.error && !remember) sessionStorage.setItem("tf_forget", "1");
+  else sessionStorage.removeItem("tf_forget");
+  return result;
+}
+
+export async function resetPassword(email) {
+  const client = db();
+  if (!client) return missing();
+  return client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/" });
 }
 
 export async function signOut() {

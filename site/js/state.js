@@ -9,4 +9,5 @@ export const state = {
   adminFactorId: "",
   messageTalentId: "",
   payChecked: false,
+  services: null,
 };

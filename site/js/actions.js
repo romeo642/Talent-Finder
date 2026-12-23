@@ -221,7 +221,18 @@ function connect() {
     return;
   }
   say(MESSAGES.connected);
+  pingServices();
   search();
+}
+
+async function pingServices() {
+  try {
+    const response = await fetch("/.netlify/functions/services-status");
+    if (!response.ok) return;
+    state.services = await response.json();
+  } catch (ignore) {
+    state.services = null;
+  }
 }
 
 function syncFromParts() {
@@ -297,10 +308,26 @@ export function bind() {
       say(result.data && result.data.session ? MESSAGES.accountCreatedLive : MESSAGES.accountCreated);
       return;
     }
-    const result = await api.signIn(email, password);
+    const result = await api.signIn(email, password, $("remember").checked);
     if (result.error) return say(result.error.message);
     say(MESSAGES.signedIn);
   };
+  $("show-password").onchange = () => {
+    $("password").type = $("show-password").checked ? "text" : "password";
+  };
+  $("forgot").onclick = async () => {
+    const email = $("email").value.trim();
+    if (!email) return say(MESSAGES.resetNeedEmail);
+    const result = await api.resetPassword(email);
+    if (result.error) return say(result.error.message);
+    say(MESSAGES.resetSent);
+  };
+  window.addEventListener("pagehide", () => {
+    if (sessionStorage.getItem("tf_forget") !== "1") return;
+    Object.keys(localStorage).forEach((key) => {
+      if (key.startsWith("sb-")) localStorage.removeItem(key);
+    });
+  });
   $("sign-out").onclick = async () => {
     if (getClient()) await api.signOut();
     say(MESSAGES.signedOut);

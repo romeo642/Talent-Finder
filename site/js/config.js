@@ -62,6 +62,8 @@ export const MESSAGES = {
   accountCreatedLive: "Account created. The subscription is GHC 20 a year in Ghana, ZMW 35 in Zambia, or NGN 587 in Nigeria.",
   signUpFailed: "Sign-up did not finish. Check the email and password, wait a moment, and try again.",
   signingUp: "Creating your account…",
+  resetSent: "Password reset email sent. Check the inbox.",
+  resetNeedEmail: "Enter the email address, then tap Forgot password.",
   searching: "Searching…",
   showMore: "Show more",
   moreFailed: "More results did not load. Try again.",
