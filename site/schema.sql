@@ -351,4 +351,347 @@ create policy "audit owner read" on public.audit_logs
 for select to authenticated
 using (public.is_owner());
 
+-- Stage 1. Roles, phone check, trial state, contact requests, saved talents, notifications.
+-- A user can read only their own private rows. Admin reads still require the authenticator (aal2).
+
+create table if not exists public.account_roles (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  role text not null check (role in ('talent', 'recruiter')),
+  created_at timestamptz not null default now()
+);
+alter table public.account_roles enable row level security;
+drop policy if exists "read own account role" on public.account_roles;
+create policy "read own account role" on public.account_roles
+for select to authenticated
+using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "choose own account role once" on public.account_roles;
+create policy "choose own account role once" on public.account_roles
+for insert to authenticated
+with check (user_id = auth.uid());
+revoke update, delete on public.account_roles from authenticated, anon;
+
+create table if not exists public.phone_verifications (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  phone_e164 text not null check (phone_e164 ~ '^\+[1-9][0-9]{7,14}$'),
+  verified_at timestamptz not null default now()
+);
+create unique index if not exists phone_verifications_phone_uidx on public.phone_verifications (phone_e164);
+alter table public.phone_verifications enable row level security;
+drop policy if exists "read own phone" on public.phone_verifications;
+create policy "read own phone" on public.phone_verifications
+for select to authenticated
+using (user_id = auth.uid() or public.is_admin());
+revoke insert, update, delete on public.phone_verifications from authenticated, anon;
+
+alter table public.subscriptions add column if not exists status text;
+alter table public.subscriptions add column if not exists trial_ends_at timestamptz;
+alter table public.subscriptions add column if not exists trial_phone text;
+alter table public.subscriptions add column if not exists cancelled_at timestamptz;
+alter table public.subscriptions add column if not exists channel text;
+update public.subscriptions
+set status = case when expires_at > now() then 'active' else 'expired' end
+where status is null;
+alter table public.subscriptions alter column status set default 'expired';
+alter table public.subscriptions alter column status set not null;
+alter table public.subscriptions drop constraint if exists subscriptions_status_check;
+alter table public.subscriptions add constraint subscriptions_status_check
+  check (status in ('trial', 'active', 'payment_failed', 'cancelled', 'expired'));
+alter table public.subscriptions drop constraint if exists subscriptions_channel_check;
+alter table public.subscriptions add constraint subscriptions_channel_check
+  check (channel is null or channel in ('card', 'mobile_money'));
+create unique index if not exists subscriptions_trial_phone_uidx
+  on public.subscriptions (trial_phone) where trial_phone is not null;
+revoke insert, update, delete on public.subscriptions from authenticated, anon;
+
+create or replace function public.keep_paid_status()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if tg_op = 'INSERT' and new.status = 'expired' and new.expires_at > now() then
+    new.status := 'active';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists keep_paid_status on public.subscriptions;
+create trigger keep_paid_status
+before insert on public.subscriptions
+for each row execute function public.keep_paid_status();
+
+create table if not exists public.contact_requests (
+  id uuid primary key default gen_random_uuid(),
+  recruiter_id uuid not null references auth.users (id) on delete cascade,
+  talent_user_id uuid not null references auth.users (id) on delete cascade,
+  note text not null check (char_length(note) between 2 and 500),
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'declined', 'reported')),
+  created_at timestamptz not null default now(),
+  constraint contact_not_self check (recruiter_id <> talent_user_id)
+);
+create index if not exists contact_requests_talent_idx on public.contact_requests (talent_user_id, created_at desc);
+create index if not exists contact_requests_recruiter_idx on public.contact_requests (recruiter_id, created_at desc);
+alter table public.contact_requests enable row level security;
+drop policy if exists "read own contact requests" on public.contact_requests;
+create policy "read own contact requests" on public.contact_requests
+for select to authenticated
+using (recruiter_id = auth.uid() or talent_user_id = auth.uid() or public.is_admin());
+drop policy if exists "send contact request" on public.contact_requests;
+create policy "send contact request" on public.contact_requests
+for insert to authenticated
+with check (recruiter_id = auth.uid());
+drop policy if exists "talent answers contact request" on public.contact_requests;
+create policy "talent answers contact request" on public.contact_requests
+for update to authenticated
+using (talent_user_id = auth.uid())
+with check (talent_user_id = auth.uid() and status in ('accepted', 'declined', 'reported'));
+revoke delete on public.contact_requests from authenticated, anon;
+
+create or replace function public.guard_contact_request()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if tg_op = 'INSERT' then
+    if (select count(*) from public.contact_requests
+        where recruiter_id = new.recruiter_id and created_at > now() - interval '1 hour') >= 20 then
+      raise exception 'Too many contact requests. Try again in an hour.';
+    end if;
+    return new;
+  end if;
+  if new.recruiter_id is distinct from old.recruiter_id
+     or new.talent_user_id is distinct from old.talent_user_id
+     or new.note is distinct from old.note then
+    raise exception 'You can only change the answer.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_contact_request on public.contact_requests;
+create trigger guard_contact_request
+before insert or update on public.contact_requests
+for each row execute function public.guard_contact_request();
+
+create table if not exists public.saved_talents (
+  recruiter_id uuid not null references auth.users (id) on delete cascade,
+  talent_user_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (recruiter_id, talent_user_id),
+  constraint save_not_self check (recruiter_id <> talent_user_id)
+);
+alter table public.saved_talents enable row level security;
+drop policy if exists "read own saved talents" on public.saved_talents;
+create policy "read own saved talents" on public.saved_talents
+for select to authenticated
+using (recruiter_id = auth.uid() or public.is_admin());
+drop policy if exists "save a talent" on public.saved_talents;
+create policy "save a talent" on public.saved_talents
+for insert to authenticated
+with check (recruiter_id = auth.uid());
+drop policy if exists "remove a saved talent" on public.saved_talents;
+create policy "remove a saved talent" on public.saved_talents
+for delete to authenticated
+using (recruiter_id = auth.uid());
+
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  kind text not null check (kind in ('contact_request', 'contact_answer', 'trial', 'payment', 'reminder')),
+  body text not null check (char_length(body) between 2 and 240),
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists notifications_user_idx on public.notifications (user_id, created_at desc);
+alter table public.notifications enable row level security;
+drop policy if exists "read own notifications" on public.notifications;
+create policy "read own notifications" on public.notifications
+for select to authenticated
+using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "mark own notification read" on public.notifications;
+create policy "mark own notification read" on public.notifications
+for update to authenticated
+using (user_id = auth.uid())
+with check (user_id = auth.uid());
+revoke insert, delete on public.notifications from authenticated, anon;
+
+create or replace function public.guard_notification()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if new.user_id is distinct from old.user_id
+     or new.kind is distinct from old.kind
+     or new.body is distinct from old.body
+     or new.created_at is distinct from old.created_at then
+    raise exception 'You can only mark a notification as read.';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists guard_notification on public.notifications;
+create trigger guard_notification
+before update on public.notifications
+for each row execute function public.guard_notification();
+
+create or replace function public.push_notification(target uuid, kind text, body text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.notifications (user_id, kind, body) values (target, kind, left(body, 240));
+end;
+$$;
+revoke all on function public.push_notification(uuid, text, text) from public, anon, authenticated;
+
+create or replace function public.notify_contact_request()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if tg_op = 'INSERT' then
+    perform public.push_notification(new.talent_user_id, 'contact_request', 'A recruiter sent you a contact request.');
+  elsif new.status is distinct from old.status then
+    perform public.push_notification(new.recruiter_id, 'contact_answer', 'Your contact request was ' || new.status || '.');
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists notify_contact_request on public.contact_requests;
+create trigger notify_contact_request
+after insert or update on public.contact_requests
+for each row execute function public.notify_contact_request();
+
+create or replace function public.claim_verified_phone()
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare phone text;
+begin
+  phone := nullif(auth.jwt() ->> 'phone', '');
+  if phone is null or coalesce(auth.jwt() ->> 'phone_confirmed_at', '') = '' then
+    raise exception 'Verify your phone number first.';
+  end if;
+  if phone !~ '^\+[1-9][0-9]{7,14}$' then
+    raise exception 'Use the phone number in international form.';
+  end if;
+  insert into public.phone_verifications (user_id, phone_e164)
+  values (auth.uid(), phone)
+  on conflict (user_id) do update set phone_e164 = excluded.phone_e164, verified_at = now();
+  return phone;
+end;
+$$;
+revoke all on function public.claim_verified_phone() from public, anon;
+grant execute on function public.claim_verified_phone() to authenticated;
+
+create or replace function public.start_my_trial()
+returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare account_email text;
+declare confirmed timestamptz;
+declare ends_at timestamptz := now() + interval '3 days';
+begin
+  if auth.uid() is null then
+    raise exception 'Sign in first.';
+  end if;
+  select lower(email), email_confirmed_at into account_email, confirmed
+  from auth.users
+  where id = auth.uid();
+  if account_email is null or account_email = '' then
+    raise exception 'Sign in with an email address first.';
+  end if;
+  if confirmed is null then
+    raise exception 'Confirm your email first, then start the trial.';
+  end if;
+  if exists (select 1 from public.subscriptions where user_id = auth.uid() and trial_ends_at is not null) then
+    raise exception 'This email already used its free trial.';
+  end if;
+  if exists (select 1 from public.subscriptions where lower(trial_email) = account_email) then
+    raise exception 'This email already used its free trial.';
+  end if;
+  insert into public.subscriptions (user_id, status, plan, email, expires_at, trial_ends_at, trial_email, updated_at)
+  values (auth.uid(), 'trial', 'trial', account_email, ends_at, ends_at, account_email, now())
+  on conflict (user_id) do update
+    set status = 'trial', plan = 'trial', email = excluded.email, expires_at = excluded.expires_at,
+        trial_ends_at = excluded.trial_ends_at, trial_email = excluded.trial_email, updated_at = now()
+    where public.subscriptions.trial_ends_at is null
+      and public.subscriptions.status in ('expired', 'payment_failed');
+  if not exists (
+    select 1 from public.subscriptions
+    where user_id = auth.uid() and status = 'trial' and lower(trial_email) = account_email
+  ) then
+    raise exception 'This email already has access, or the trial was already used.';
+  end if;
+  insert into public.audit_logs (actor_id, action) values (auth.uid(), 'trial_started');
+  perform public.push_notification(auth.uid(), 'trial', 'Your free trial ends on ' || to_char(ends_at, 'YYYY-MM-DD') || '.');
+  return ends_at;
+end;
+$$;
+revoke all on function public.start_my_trial() from public, anon;
+grant execute on function public.start_my_trial() to authenticated;
+
+create or replace function public.cancel_my_subscription()
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.subscriptions
+  set status = 'cancelled', cancelled_at = now(), updated_at = now()
+  where user_id = auth.uid() and status in ('trial', 'active');
+  if not found then
+    raise exception 'There is no trial or paid period to cancel.';
+  end if;
+  insert into public.audit_logs (actor_id, action) values (auth.uid(), 'subscription_cancelled');
+end;
+$$;
+revoke all on function public.cancel_my_subscription() from public, anon;
+grant execute on function public.cancel_my_subscription() to authenticated;
+
+create or replace function public.talent_is_public(target uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.subscriptions s
+    join public.account_roles r on r.user_id = s.user_id
+    where s.user_id = target
+      and r.role = 'talent'
+      and s.status in ('trial', 'active', 'cancelled')
+      and s.expires_at > now()
+  );
+$$;
+revoke all on function public.talent_is_public(uuid) from public, anon;
+grant execute on function public.talent_is_public(uuid) to authenticated, anon;
+
+grant select, insert on public.account_roles to authenticated;
+grant select on public.phone_verifications to authenticated;
+grant select, insert, update on public.contact_requests to authenticated;
+grant select, insert, delete on public.saved_talents to authenticated;
+grant select, update on public.notifications to authenticated;
+
+alter table public.subscriptions add column if not exists plan text;
+alter table public.subscriptions add column if not exists email text;
+alter table public.subscriptions add column if not exists trial_email text;
+alter table public.subscriptions drop constraint if exists subscriptions_plan_check;
+alter table public.subscriptions add constraint subscriptions_plan_check
+  check (plan is null or plan in ('trial', 'two_months', 'four_months', 'year'));
+create unique index if not exists subscriptions_trial_email_uidx
+  on public.subscriptions (lower(trial_email)) where trial_email is not null;
+
 notify pgrst, 'reload schema';

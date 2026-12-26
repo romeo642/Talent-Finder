@@ -196,7 +196,7 @@
         <p style="margin-top:8px">We use this to show your work to people in Ghana and Zambia and to let you delete it. We calculate your age on this page and then discard the date. We do not save a date of birth.</p>
         <p style="margin-top:8px">Supabase stores the account and the profile. The profile and work photo are public. Your email and password are not shown on the profile.</p>
         <p style="margin-top:8px">To delete it, sign in and press Delete my account. That removes the talent post, the photos, the job records, and, after the SQL below has been run, the login as well.</p>
-        <p style="margin-top:8px">The subscription is GHC 20 a year in Ghana and ZMW 35 a year in Zambia. Those are the same value. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
+        <p style="margin-top:8px">The plans are a 3-day free trial, then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
       </div>
     </section>
 
@@ -228,7 +228,7 @@
           <label style="margin-top:10px">Calendar
             <input id="dob-cal" type="date" />
           </label>
-          <p id="fee-auth" class="muted" style="margin-top:10px">The subscription is GHC 20 a year in Ghana, or ZMW 35 a year in Zambia.</p>
+          <p id="fee-auth" class="muted" style="margin-top:10px">3 days free, then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.</p>
           <label class="check" style="margin-top:12px">
             <input id="privacy-ok" type="checkbox" />
             <span>I have read the privacy notice.</span>
@@ -399,7 +399,7 @@
       <div class="actions">
         <button id="add-record" class="secondary" type="button">Add this record</button>
       </div>
-      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. The subscription is GHC 20 a year in Ghana and ZMW 35 a year in Zambia. Health, vet, and childcare skills are not listed.</p>
+      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. Plans are a 3-day free trial, GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Health, vet, and childcare skills are not listed.</p>
       <label class="check" style="margin-top:12px">
         <input id="photo-ok" type="checkbox" />
         <span>These photos and records are of my own work. They do not show a child, a patient, an identity card, or the inside of someone else's home.</span>
@@ -1130,8 +1130,8 @@ grant execute on function public.revoke_role(text) to authenticated;
         $("dob-cal").value = "";
         const result = await client.auth.signUp({ email, password });
         if (result.error) return say(result.error.message);
-        if (!result.data.session) say("Account created. The subscription is GHC 20 a year in Ghana, or ZMW 35 in Zambia. Confirm the email, then sign in.");
-        else say("Account created. The subscription is GHC 20 a year in Ghana, or ZMW 35 in Zambia.");
+        if (!result.data.session) say("Account created. You can start a 3-day free trial, then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Confirm the email, then sign in.");
+        else say("Account created. You can start a 3-day free trial, then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.");
         return;
       }
       const result = await client.auth.signInWithPassword({ email, password });

@@ -1,4 +1,4 @@
-/** Starts the page. Prices and countries live in config.js as COUNTRY_FEES. */
+/** Starts the page. Plans live in config.js as PLANS. */
 
 import { MESSAGES } from "./config.js";
 import { fillLists, loadSchemaText, say, wireShareLinks } from "./ui.js";

@@ -2,7 +2,8 @@
 // Webhook URL: https://talentfinder2026.netlify.app/.netlify/functions/paystack-webhook
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { activate } from "./lib/activate.js";
+import { activate, markFailed } from "./lib/activate.js";
+import { verifyTransaction } from "./lib/paystack.js";
 
 export async function handler(event) {
   if (event.httpMethod !== "POST") return { statusCode: 405, body: "Use POST" };
@@ -19,16 +20,34 @@ export async function handler(event) {
   if (a.length !== b.length || !timingSafeEqual(a, b)) return { statusCode: 401, body: "Bad signature" };
 
   const payload = JSON.parse(raw);
+  const data = payload.data || {};
   if (payload.event === "charge.success") {
-    const data = payload.data || {};
+    const checked = await verifyTransaction(data.reference || "");
+    if (!checked.ok) {
+      return checked.retry
+        ? { statusCode: 502, body: "Verify failed" }
+        : { statusCode: 200, body: "ignored" };
+    }
+    const userId = (checked.data.metadata && checked.data.metadata.user_id) || (data.metadata && data.metadata.user_id);
+    const channel = (checked.data.metadata && checked.data.metadata.channel) || "card";
     const out = await activate({
+      userId,
+      reference: checked.data.reference,
+      amount: checked.data.amount,
+      currency: checked.data.currency,
+      channel,
+      email: (checked.data.customer && checked.data.customer.email) || (data.customer && data.customer.email) || null,
+    });
+    if (!out.ok) console.error("Webhook activate failed:", out.error);
+    return { statusCode: out.ok ? 200 : 500, body: out.ok ? "ok" : "activate failed" };
+  }
+  if (payload.event === "charge.failed" && data.reference) {
+    await markFailed({
       userId: data.metadata && data.metadata.user_id,
       reference: data.reference,
       amount: data.amount,
       currency: data.currency,
     });
-    if (!out.ok) console.error("Webhook activate failed:", out.error);
   }
-
   return { statusCode: 200, body: "ok" };
 }

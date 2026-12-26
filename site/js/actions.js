@@ -184,14 +184,22 @@ function setUser(next) {
 
 async function loadPay() {
   const note = $("pay-note");
+  const preview = $("trial-preview");
+  const end = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+  const endLabel = end.toLocaleDateString("en-GH", { timeZone: "Africa/Accra", day: "numeric", month: "long", year: "numeric" });
+  const email = state.user && state.user.email ? state.user.email : "your sign-in email";
+  if (preview) preview.textContent = "The free trial is for " + email + " and would end on " + endLabel + ". After that, GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.";
   const sub = await api.loadSubscription(state.user.id);
   if (sub.error) {
-    note.textContent = "The subscription table is not ready yet. Run the SQL block once, then refresh.";
+    note.textContent = "The plan table is not ready yet. Run the SQL block once, then refresh.";
     return;
   }
   const expiry = sub.data && sub.data.expires_at;
+  const status = sub.data && sub.data.status;
   if (expiry && new Date(expiry) > new Date()) {
-    note.textContent = "Paid until " + new Date(expiry).toLocaleDateString() + ". A new payment adds another year.";
+    note.textContent = (status === "trial" ? "Free trial until " : status === "cancelled" ? "Cancelled. Access until " : "Paid until ")
+      + new Date(expiry).toLocaleDateString("en-GH", { timeZone: "Africa/Accra", day: "numeric", month: "long", year: "numeric" })
+      + ". A new payment adds 2 months, 4 months, or 1 year.";
   }
   const reference = new URLSearchParams(location.search).get("reference");
   if (!reference || state.payChecked) return;
@@ -202,8 +210,18 @@ async function loadPay() {
     return;
   }
   history.replaceState(null, "", location.pathname + "#account");
-  say("Payment confirmed. The subscription runs until " + new Date(confirmed.data.expires_at).toLocaleDateString() + ".");
+  say("Payment confirmed for " + (confirmed.data.email || state.user.email || "your email") + ". Access runs until " + new Date(confirmed.data.expires_at).toLocaleDateString("en-GH", { timeZone: "Africa/Accra" }) + ".");
   loadPay();
+}
+
+async function pay(plan, button) {
+  if (!getClient() || !state.user) return say(MESSAGES.connectFirst);
+  button.disabled = true;
+  say(MESSAGES.openingPay);
+  const started = await api.startPayment(plan, $("pay-channel").value);
+  button.disabled = false;
+  if (started.error) return say(started.error.message);
+  location.href = started.data.authorization_url;
 }
 
 function connect() {
@@ -332,15 +350,23 @@ export function bind() {
     if (getClient()) await api.signOut();
     say(MESSAGES.signedOut);
   };
-  $("pay-now").onclick = async () => {
+  $("pay-now").onclick = () => pay("year", $("pay-now"));
+  $("pay-four").onclick = () => pay("four_months", $("pay-four"));
+  $("pay-two").onclick = () => pay("two_months", $("pay-two"));
+  $("start-trial").onclick = async () => {
     if (!getClient() || !state.user) return say(MESSAGES.connectFirst);
-    const button = $("pay-now");
-    button.disabled = true;
-    say(MESSAGES.openingPay);
-    const started = await api.startPayment($("pay-currency").value);
-    button.disabled = false;
-    if (started.error) return say(started.error.message);
-    location.href = started.data.authorization_url;
+    const result = await api.startTrial();
+    if (result.error) return say(result.error.message);
+    say("Free trial started for " + (state.user.email || "your email") + ". It ends on " + new Date(result.data).toLocaleDateString("en-GH", { timeZone: "Africa/Accra" }) + ".");
+    loadPay();
+  };
+  $("cancel-plan").onclick = async () => {
+    if (!getClient() || !state.user) return say(MESSAGES.connectFirst);
+    if (!window.confirm("Cancel this plan? You keep access until the end date, and you will not be charged again from this app.")) return;
+    const result = await api.cancelPlan();
+    if (result.error) return say(result.error.message);
+    say("Cancelled. You keep access until the end date.");
+    loadPay();
   };
   $("search-form").onsubmit = (event) => {
     event.preventDefault();

@@ -285,18 +285,30 @@ async function sessionToken() {
 export async function loadSubscription(userId) {
   const client = db();
   if (!client) return missing();
-  const result = await client.from("subscriptions").select("expires_at").eq("user_id", userId).maybeSingle();
+  const result = await client.from("subscriptions").select("status,plan,expires_at,trial_ends_at,channel,cancelled_at").eq("user_id", userId).maybeSingle();
   if (result.error) return plainError(result.error);
   return result;
 }
 
-export async function startPayment(currency) {
+export async function startTrial() {
+  const client = db();
+  if (!client) return missing();
+  return client.rpc("start_my_trial");
+}
+
+export async function cancelPlan() {
+  const client = db();
+  if (!client) return missing();
+  return client.rpc("cancel_my_subscription");
+}
+
+export async function startPayment(plan, channel) {
   const token = await sessionToken();
   if (!token) return missing();
   const response = await fetch("/.netlify/functions/start-payment", {
     method: "POST",
     headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify({ currency }),
+    body: JSON.stringify({ plan, channel, currency: "GHS" }),
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) return { data: null, error: { message: body.error || "Payment could not start." } };

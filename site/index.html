@@ -227,7 +227,7 @@
         <p style="margin-top:8px">We use this to show your work to people in Ghana, Zambia, and Nigeria and to let you delete it. We calculate your age on this page and then discard the date. We do not save a date of birth.</p>
         <p style="margin-top:8px">Supabase stores the account and the profile. The profile and work photo are public. Your email and password are not shown on the profile.</p>
         <p style="margin-top:8px">To delete it, sign in and press Delete my account. That removes the talent post, the photos, the job records, and, after the SQL below has been run, the login as well.</p>
-        <p style="margin-top:8px">The subscription is GHC 20 a year in Ghana and ZMW 35 a year in Zambia. Nigeria is NGN 587 a year, equal to GHC 5. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
+        <p style="margin-top:8px">Start with a 3-day free trial. Then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
       </div>
     </section>
 
@@ -273,7 +273,7 @@
           <label style="margin-top:10px">Calendar
             <input id="dob-cal" type="date" />
           </label>
-          <p id="fee-auth" class="muted" style="margin-top:10px">The subscription is GHC 20 a year in Ghana, ZMW 35 a year in Zambia, or NGN 587 a year in Nigeria.</p>
+          <p id="fee-auth" class="muted" style="margin-top:10px">3 days free, then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.</p>
           <label class="check" style="margin-top:12px">
             <input id="privacy-ok" type="checkbox" />
             <span>I have read the privacy notice.</span>
@@ -391,17 +391,27 @@
     </section>
 
     <section id="pay-card" hidden>
-      <h2>Yearly subscription</h2>
-      <p id="pay-note" class="muted">GHC 20 a year in Ghana, ZMW 35 a year in Zambia, or NGN 587 a year in Nigeria. Paystack takes the payment. The app does not store a card number.</p>
-      <label style="margin-top:12px">Currency
-        <select id="pay-currency">
-          <option value="GHS">Ghana — GHC 20</option>
-          <option value="ZMW">Zambia — ZMW 35</option>
-          <option value="NGN">Nigeria — NGN 587</option>
+      <h2>Plans</h2>
+      <p id="pay-note" class="muted">Start with a 3-day free trial. Then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Paystack takes the payment. The app does not store a card number or a mobile-money PIN.</p>
+      <p id="trial-preview" class="note"></p>
+      <p class="muted">The trial and the paid plans use the email you signed in with. No phone number is asked. No card or mobile money is needed to start the trial. If you cancel before the date above, you are not charged. You keep access until that date. Paystack emails the receipt for a paid plan.</p>
+      <div class="actions">
+        <button id="start-trial" type="button">Start 3-day free trial</button>
+      </div>
+      <label style="margin-top:12px">Pay with
+        <select id="pay-channel">
+          <option value="card">Card</option>
+          <option value="mobile_money">Mobile money (MTN, Telecel, AirtelTigo)</option>
         </select>
       </label>
+      <select id="pay-currency" hidden>
+        <option value="GHS" selected>Ghana</option>
+      </select>
       <div class="actions">
-        <button id="pay-now" type="button">Pay now</button>
+        <button id="pay-two" type="button">2 months · GH₵10</button>
+        <button id="pay-four" class="secondary" type="button">4 months · GH₵20</button>
+        <button id="pay-now" type="button">1 year · GH₵50</button>
+        <button id="cancel-plan" class="secondary" type="button">Cancel plan</button>
       </div>
     </section>
 
@@ -459,7 +469,7 @@
       <div class="actions">
         <button id="add-record" class="secondary" type="button">Add this record</button>
       </div>
-      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. The subscription is GHC 20 a year in Ghana, ZMW 35 a year in Zambia, and NGN 587 a year in Nigeria. Health, vet, and childcare skills are not listed.</p>
+      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. Plans are a 3-day free trial, GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Health, vet, and childcare skills are not listed.</p>
       <label class="check" style="margin-top:12px">
         <input id="photo-ok" type="checkbox" />
         <span>These photos and records are of my own work. They do not show a child, a patient, an identity card, or the inside of someone else's home.</span>

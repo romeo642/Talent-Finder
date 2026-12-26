@@ -5,12 +5,15 @@ export const SUPABASE_KEY = "sb_publishable_jPtS5iBQM7n5EQXgtxu5Zw_9Ezk1Ley";
 
 export const COUNTRIES = ["Ghana", "Zambia", "Nigeria"];
 
-/** Yearly fee in the smallest unit. Nigeria is GHC 5 at 117.41 naira per cedi on 30 Nov 2026. */
-export const COUNTRY_FEES = {
-  Ghana: { code: "GH", currency: "GHS", amount: 2000, label: "GHC 20" },
-  Zambia: { code: "ZM", currency: "ZMW", amount: 3500, label: "ZMW 35" },
-  Nigeria: { code: "NG", currency: "NGN", amount: 58700, label: "NGN 587" },
+/** Plans in pesewas. The trial is free and lasts 3 days. */
+export const PLANS = {
+  trial: { days: 3, amount: 0, label: "3 days free" },
+  two_months: { months: 2, amount: 1000, label: "GH₵10 for 2 months" },
+  four_months: { months: 4, amount: 2000, label: "GH₵20 for 4 months" },
+  year: { months: 12, amount: 5000, label: "GH₵50 for 1 year" },
 };
+
+export const PLAN_COPY = "Start with a 3-day free trial. Then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Paystack takes the payment. The app does not store a card number.";
 
 export const SKILLS = [
   "Home tutor", "Gardener", "Painter", "Plumber", "Electrician", "Carpenter", "Welder", "Tailor",
@@ -58,8 +61,8 @@ export const MESSAGES = {
   badDob: "Type a real day, month, and year of birth.",
   signedIn: "Signed in.",
   signedOut: "Signed out.",
-  accountCreated: "Account created. The subscription is GHC 20 a year in Ghana, ZMW 35 in Zambia, or NGN 587 in Nigeria. Confirm the email, then sign in.",
-  accountCreatedLive: "Account created. The subscription is GHC 20 a year in Ghana, ZMW 35 in Zambia, or NGN 587 in Nigeria.",
+  accountCreated: "Account created. You can start a 3-day free trial, then choose GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Confirm the email, then sign in.",
+  accountCreatedLive: "Account created. You can start a 3-day free trial, then choose GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.",
   signUpFailed: "Sign-up did not finish. Check the email and password, wait a moment, and try again.",
   signingUp: "Creating your account…",
   resetSent: "Password reset email sent. Check the inbox.",
@@ -69,7 +72,7 @@ export const MESSAGES = {
   moreFailed: "More results did not load. Try again.",
   savingPhoto: "Saving the photo…",
   openingPay: "Opening Paystack…",
-  contactsLocked: "Messaging IDs stay hidden until you are signed in, you have accepted the check, and that Talent ID has an active yearly subscription.",
+  contactsLocked: "Messaging IDs stay hidden until you are signed in, you have accepted the check, and that Talent ID has an active trial or paid plan.",
   diligenceSearch: "Tick the due diligence box before you search. You must check the person yourself.",
   diligenceResults: "Tick the due diligence box to see talent posts. You must check the person yourself before you hire.",
   connectToSearch: "Connect Supabase to search.",

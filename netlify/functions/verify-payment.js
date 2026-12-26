@@ -3,7 +3,7 @@
 // Body: { "reference": "..." }
 
 import { activate } from "./lib/activate.js";
-import { sendSms } from "./lib/textbee.js";
+import { verifyTransaction } from "./lib/paystack.js";
 
 const reply = (statusCode, body) => ({
   statusCode,
@@ -35,29 +35,19 @@ export async function handler(event) {
   if (!userResponse.ok) return reply(401, { error: "Please sign in again" });
   const user = await userResponse.json();
 
-  const pay = await fetch(
-    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
-    { headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` } }
-  );
-  const result = await pay.json();
-  if (!pay.ok || !result.status || result.data.status !== "success") {
-    return reply(402, { error: "Payment not successful", detail: result.message });
-  }
-  if (result.data.metadata && result.data.metadata.user_id && result.data.metadata.user_id !== user.id) {
+  const checked = await verifyTransaction(reference);
+  if (!checked.ok) return reply(checked.retry ? 502 : 402, { error: checked.error || "Payment not successful" });
+  if (checked.data.metadata && checked.data.metadata.user_id && checked.data.metadata.user_id !== user.id) {
     return reply(403, { error: "This payment belongs to another account." });
   }
 
   const out = await activate({
     userId: user.id,
-    reference: result.data.reference,
-    amount: result.data.amount,
-    currency: result.data.currency,
+    reference: checked.data.reference,
+    amount: checked.data.amount,
+    currency: checked.data.currency,
+    channel: (checked.data.metadata && checked.data.metadata.channel) || "card",
+    email: user.email || null,
   });
-  if (out.ok && user.phone) {
-    await sendSms(
-      [user.phone],
-      "Talent Finder payment received. Reference " + result.data.reference + ". Paid until " + out.expires_at + ".",
-    ).catch(() => {});
-  }
-  return out.ok ? reply(200, out) : reply(400, out);
+  return out.ok ? reply(200, { ...out, email: user.email || "" }) : reply(400, out);
 }
