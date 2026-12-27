@@ -599,7 +599,7 @@ set search_path = public
 as $$
 declare account_email text;
 declare confirmed timestamptz;
-declare ends_at timestamptz := now() + interval '3 days';
+declare ends_at timestamptz := now() + interval '3 months';
 begin
   if auth.uid() is null then
     raise exception 'Sign in first.';
@@ -690,8 +690,69 @@ alter table public.subscriptions add column if not exists email text;
 alter table public.subscriptions add column if not exists trial_email text;
 alter table public.subscriptions drop constraint if exists subscriptions_plan_check;
 alter table public.subscriptions add constraint subscriptions_plan_check
-  check (plan is null or plan in ('trial', 'two_months', 'four_months', 'year'));
+  check (plan is null or plan in ('trial', 'two_months', 'four_months', 'three_months', 'six_months', 'year'));
 create unique index if not exists subscriptions_trial_email_uidx
   on public.subscriptions (lower(trial_email)) where trial_email is not null;
+
+-- Jobs, applications, and the shortlist already stored in saved_talents.
+-- A job never stores a phone number or an email address.
+create table if not exists public.jobs (
+  id uuid primary key default gen_random_uuid(),
+  employer_id uuid not null references auth.users (id) on delete cascade,
+  title text not null check (char_length(title) between 4 and 80),
+  skill text not null check (char_length(skill) between 2 and 60),
+  town text not null check (char_length(town) between 2 and 80),
+  country text not null check (country in ('Ghana', 'Zambia', 'Nigeria')),
+  details text not null check (char_length(details) between 8 and 500),
+  status text not null default 'open' check (status in ('open', 'closed')),
+  created_at timestamptz not null default now()
+);
+create index if not exists jobs_open_idx on public.jobs (status, created_at desc);
+create index if not exists jobs_employer_idx on public.jobs (employer_id, created_at desc);
+alter table public.jobs enable row level security;
+drop policy if exists "read open jobs" on public.jobs;
+create policy "read open jobs" on public.jobs
+for select to anon, authenticated
+using (status = 'open' or employer_id = (select auth.uid()));
+drop policy if exists "post own job" on public.jobs;
+create policy "post own job" on public.jobs
+for insert to authenticated
+with check (employer_id = auth.uid());
+drop policy if exists "close own job" on public.jobs;
+create policy "close own job" on public.jobs
+for update to authenticated
+using (employer_id = auth.uid())
+with check (employer_id = auth.uid());
+
+create table if not exists public.applications (
+  id uuid primary key default gen_random_uuid(),
+  job_id uuid not null references public.jobs (id) on delete cascade,
+  talent_user_id uuid not null references auth.users (id) on delete cascade,
+  note text not null check (char_length(note) between 8 and 300),
+  created_at timestamptz not null default now(),
+  unique (job_id, talent_user_id)
+);
+create index if not exists applications_job_idx on public.applications (job_id, created_at desc);
+create index if not exists applications_talent_idx on public.applications (talent_user_id, created_at desc);
+alter table public.applications enable row level security;
+drop policy if exists "read own applications" on public.applications;
+create policy "read own applications" on public.applications
+for select to authenticated
+using (
+  talent_user_id = auth.uid()
+  or public.is_admin()
+  or exists (
+    select 1 from public.jobs j
+    where j.id = job_id and j.employer_id = auth.uid()
+  )
+);
+drop policy if exists "apply to a job" on public.applications;
+create policy "apply to a job" on public.applications
+for insert to authenticated
+with check (talent_user_id = auth.uid());
+
+grant select, insert, update on public.jobs to authenticated;
+grant select on public.jobs to anon;
+grant select, insert on public.applications to authenticated;
 
 notify pgrst, 'reload schema';

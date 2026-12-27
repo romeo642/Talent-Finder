@@ -20,8 +20,8 @@ test("private rows stay with the owner and admins still need the authenticator",
   assert.match(sql, /revoke insert, delete on public\.notifications from authenticated, anon/);
 });
 
-test("a trial is three days and one email cannot start it twice", () => {
-  assert.match(sql, /now\(\) \+ interval '3 days'/);
+test("a trial is three months and one email cannot start it twice", () => {
+  assert.match(sql, /now\(\) \+ interval '3 months'/);
   assert.match(sql, /This email already used its free trial/);
   assert.match(sql, /status in \('trial', 'active', 'payment_failed', 'cancelled', 'expired'\)/);
 });

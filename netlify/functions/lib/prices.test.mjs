@@ -7,27 +7,28 @@ import { activate } from "./activate.js";
 import { handler as startPayment } from "../start-payment.js";
 import { handler as webhook } from "../paystack-webhook.js";
 
-test("plans are GH₵10, GH₵20 and GH₵50", () => {
-  assert.equal(PLANS.two_months.amount, 1000);
-  assert.equal(PLANS.two_months.months, 2);
-  assert.equal(PLANS.four_months.amount, 2000);
-  assert.equal(PLANS.four_months.months, 4);
-  assert.equal(PLANS.year.amount, 5000);
+test("plans are GH₵10, GH₵20 and GH₵30", () => {
+  assert.equal(PLANS.three_months.amount, 1000);
+  assert.equal(PLANS.three_months.months, 3);
+  assert.equal(PLANS.six_months.amount, 2000);
+  assert.equal(PLANS.six_months.months, 6);
+  assert.equal(PLANS.year.amount, 3000);
   assert.equal(PLANS.year.months, 12);
   assert.equal(priceOk("GHS", 1000), true);
   assert.equal(priceOk("GHS", 2000), true);
-  assert.equal(priceOk("GHS", 5000), true);
+  assert.equal(priceOk("GHS", 3000), true);
   assert.equal(priceOk("GHS", 10), false);
-  assert.equal(priceOk("USD", 5000), false);
+  assert.equal(priceOk("GHS", 5000), false);
+  assert.equal(priceOk("USD", 3000), false);
 });
 
 test("a payment extends by the plan length", () => {
   const year = addMonths("2030-01-01T00:00:00.000Z", 12, new Date("2026-01-01T00:00:00.000Z"));
   assert.equal(year, "2031-01-01T00:00:00.000Z");
-  const two = addMonths(null, 2, new Date("2026-06-01T00:00:00.000Z"));
-  assert.equal(two, "2026-08-01T00:00:00.000Z");
-  const four = addMonths(null, 4, new Date("2026-06-01T00:00:00.000Z"));
-  assert.equal(four, "2026-10-01T00:00:00.000Z");
+  const six = addMonths(null, 6, new Date("2026-06-01T00:00:00.000Z"));
+  assert.equal(six, "2026-12-01T00:00:00.000Z");
+  const three = addMonths(null, 3, new Date("2026-06-01T00:00:00.000Z"));
+  assert.equal(three, "2026-09-01T00:00:00.000Z");
 });
 
 test("the page, the database script, and the payment functions agree", () => {

@@ -327,3 +327,70 @@ export async function confirmPayment(reference) {
   if (!response.ok) return { data: null, error: { message: body.error || "Payment was not confirmed." } };
   return { data: body, error: null };
 }
+
+export async function listJobs() {
+  const client = db();
+  if (!client) return missing();
+  const result = await client.from("jobs").select("id,title,skill,town,country,details,status,created_at").eq("status", "open").order("created_at", { ascending: false }).limit(20);
+  if (result.error) return plainError(result.error);
+  return result;
+}
+
+export async function postJob(row) {
+  const client = db();
+  if (!client) return missing();
+  const result = await client.from("jobs").insert(row);
+  if (result.error) return plainError(result.error);
+  return result;
+}
+
+export async function applyToJob(jobId, talentUserId, note) {
+  const client = db();
+  if (!client) return missing();
+  const result = await client.from("applications").insert({ job_id: jobId, talent_user_id: talentUserId, note });
+  if (result.error) return plainError(result.error);
+  return result;
+}
+
+export async function saveTalent(recruiterId, talentUserId) {
+  const client = db();
+  if (!client) return missing();
+  const result = await client.from("saved_talents").insert({ recruiter_id: recruiterId, talent_user_id: talentUserId });
+  if (result.error) return plainError(result.error);
+  return result;
+}
+
+export async function listShortlist(recruiterId) {
+  const client = db();
+  if (!client) return missing();
+  const saved = await client.from("saved_talents").select("talent_user_id").eq("recruiter_id", recruiterId).order("created_at", { ascending: false }).limit(20);
+  if (saved.error) return plainError(saved.error);
+  const ids = (saved.data || []).map((row) => row.talent_user_id);
+  if (!ids.length) return { data: [], error: null };
+  const people = await client.from("profiles").select("id,full_name,skill,town,country_code").in("id", ids);
+  if (people.error) return { data: ids.map((id) => ({ display_name: "Talent ID " + id.slice(0, 8), skill: "", place: "" })), error: null };
+  return {
+    data: (people.data || []).map((row) => ({
+      display_name: row.full_name,
+      skill: row.skill,
+      place: row.town,
+    })),
+    error: null,
+  };
+}
+
+export async function listMyApplications(userId) {
+  const client = db();
+  if (!client) return missing();
+  const mine = await client.from("applications").select("note,job_id,jobs(title)").eq("talent_user_id", userId).order("created_at", { ascending: false }).limit(20);
+  if (mine.error) return plainError(mine.error);
+  const sent = (mine.data || []).map((row) => ({ title: (row.jobs && row.jobs.title) || "Your application", note: row.note }));
+  const posted = await client.from("jobs").select("id,title").eq("employer_id", userId).limit(20);
+  const jobIds = (posted.data || []).map((row) => row.id);
+  if (!jobIds.length) return { data: sent, error: null };
+  const incoming = await client.from("applications").select("note,job_id").in("job_id", jobIds).limit(20);
+  if (incoming.error) return { data: sent, error: null };
+  const titles = Object.fromEntries((posted.data || []).map((row) => [row.id, row.title]));
+  const received = (incoming.data || []).map((row) => ({ title: "Applicant for " + (titles[row.job_id] || "a job"), note: row.note }));
+  return { data: sent.concat(received), error: null };
+}

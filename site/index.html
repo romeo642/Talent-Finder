@@ -2,12 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="index, follow" />
   <title>Talent Finder | Find Skilled Local Talent Near You</title>
   <meta name="description" content="Find a plumber, electrician, carpenter or tutor near you in Ghana, Zambia, and Nigeria. Open a Talent ID, check the work, and hire a skilled hand. Start free today." />
   <link rel="canonical" href="https://talentfinder2026.netlify.app/" />
   <meta name="theme-color" content="#F1EDE6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
   <link rel="icon" href="logo.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <meta property="og:type" content="website" />
@@ -227,7 +231,7 @@
         <p style="margin-top:8px">We use this to show your work to people in Ghana, Zambia, and Nigeria and to let you delete it. We calculate your age on this page and then discard the date. We do not save a date of birth.</p>
         <p style="margin-top:8px">Supabase stores the account and the profile. The profile and work photo are public. Your email and password are not shown on the profile.</p>
         <p style="margin-top:8px">To delete it, sign in and press Delete my account. That removes the talent post, the photos, the job records, and, after the SQL below has been run, the login as well.</p>
-        <p style="margin-top:8px">Start with a 3-day free trial. Then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
+        <p style="margin-top:8px">Start with a 3-month free trial. Then GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year. The app does not check a licence and does not list health, vet, or childcare work. A photo of a child, a patient, an identity card, or the inside of someone else's home is not allowed. Anyone signed in can report a profile, and a moderator can hide it.</p>
       </div>
     </section>
 
@@ -273,7 +277,7 @@
           <label style="margin-top:10px">Calendar
             <input id="dob-cal" type="date" />
           </label>
-          <p id="fee-auth" class="muted" style="margin-top:10px">3 days free, then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.</p>
+          <p id="fee-auth" class="muted" style="margin-top:10px">3 months free, then GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year.</p>
           <label class="check" style="margin-top:12px">
             <input id="privacy-ok" type="checkbox" />
             <span>I have read the privacy notice.</span>
@@ -307,6 +311,57 @@
         <button type="submit">Search</button>
       </form>
       <div id="results" class="grid cards" style="margin-top:14px"></div>
+    </section>
+
+    <section id="job-board" data-v="find">
+      <h2>Jobs</h2>
+      <p class="muted">An employer posts the work. A talent applies with a short note. The job shows the skill and the town only. It does not show a phone number or an email.</p>
+      <form id="job-form" class="row" hidden>
+        <label>Job title
+          <input id="job-title" maxlength="80" required placeholder="Fix a leaking sink" />
+        </label>
+        <label>Skill
+          <input id="job-skill" maxlength="60" required placeholder="Plumber" />
+        </label>
+        <div class="row two">
+          <label>Town
+            <input id="job-town" maxlength="80" required placeholder="Osu" />
+          </label>
+          <label>Country
+            <select id="job-country">
+              <option>Ghana</option>
+              <option>Zambia</option>
+              <option>Nigeria</option>
+            </select>
+          </label>
+        </div>
+        <label>What needs doing
+          <textarea id="job-details" minlength="8" maxlength="500" required placeholder="The place and the work. Do not put a phone number or an email."></textarea>
+        </label>
+        <div class="actions">
+          <button type="submit">Post job</button>
+        </div>
+      </form>
+      <div id="job-list" class="grid" style="margin-top:12px"></div>
+    </section>
+
+    <section id="apply-box" data-v="find" hidden>
+      <h2>Apply for this job</h2>
+      <p id="apply-who" class="muted"></p>
+      <label style="margin-top:10px">Note
+        <textarea id="apply-note" minlength="8" maxlength="300" placeholder="Your skill and when you can start. Do not put a phone number or an email."></textarea>
+      </label>
+      <div class="actions">
+        <button id="send-apply" type="button">Send application</button>
+      </div>
+    </section>
+
+    <section id="shortlist" data-v="account" hidden>
+      <h2>Shortlist</h2>
+      <p class="muted">People you saved. Their contact stays hidden until they accept a request.</p>
+      <div id="shortlist-list" class="grid" style="margin-top:12px"></div>
+      <h2 style="margin-top:18px">Applications</h2>
+      <div id="application-list" class="grid" style="margin-top:12px"></div>
     </section>
 
     <section id="report-box" hidden>
@@ -392,11 +447,11 @@
 
     <section id="pay-card" hidden>
       <h2>Plans</h2>
-      <p id="pay-note" class="muted">Start with a 3-day free trial. Then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Paystack takes the payment. The app does not store a card number or a mobile-money PIN.</p>
+      <p id="pay-note" class="muted">Start with a 3-month free trial. Then GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year. Paystack takes the payment. The app does not store a card number or a mobile-money PIN.</p>
       <p id="trial-preview" class="note"></p>
       <p class="muted">The trial and the paid plans use the email you signed in with. No phone number is asked. No card or mobile money is needed to start the trial. If you cancel before the date above, you are not charged. You keep access until that date. Paystack emails the receipt for a paid plan.</p>
       <div class="actions">
-        <button id="start-trial" type="button">Start 3-day free trial</button>
+        <button id="start-trial" type="button">Start 3-month free trial</button>
       </div>
       <label style="margin-top:12px">Pay with
         <select id="pay-channel">
@@ -408,9 +463,9 @@
         <option value="GHS" selected>Ghana</option>
       </select>
       <div class="actions">
-        <button id="pay-two" type="button">2 months · GH₵10</button>
-        <button id="pay-four" class="secondary" type="button">4 months · GH₵20</button>
-        <button id="pay-now" type="button">1 year · GH₵50</button>
+        <button id="pay-two" type="button">3 months · GH₵10</button>
+        <button id="pay-four" class="secondary" type="button">6 months · GH₵20</button>
+        <button id="pay-now" type="button">1 year · GH₵30</button>
         <button id="cancel-plan" class="secondary" type="button">Cancel plan</button>
       </div>
     </section>
@@ -469,7 +524,7 @@
       <div class="actions">
         <button id="add-record" class="secondary" type="button">Add this record</button>
       </div>
-      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. Plans are a 3-day free trial, GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Health, vet, and childcare skills are not listed.</p>
+      <p class="muted" style="margin-top:12px">An automatic check runs on the text and each photo before it is saved. The database repeats that check. Plans are a 3-month free trial, GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year. Health, vet, and childcare skills are not listed.</p>
       <label class="check" style="margin-top:12px">
         <input id="photo-ok" type="checkbox" />
         <span>These photos and records are of my own work. They do not show a child, a patient, an identity card, or the inside of someone else's home.</span>

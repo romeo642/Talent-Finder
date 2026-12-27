@@ -5,7 +5,7 @@ import { BLOCKED_SKILL, COUNTRIES, LIMITS, MESSAGES, STORAGE } from "./config.js
 import { connectClient, getClient, hasBuiltInKeys, readKeys } from "./client.js";
 import { state } from "./state.js";
 import { $, ageOf, cleanHandle, compress, esc, moderateText, pad, pageLink, readDob, talentId, validHandle } from "./util.js";
-import { renderAdminMessages, renderInbox, renderResults, renderWork, reportCards, say, showTalentId, writeTalentSchema } from "./ui.js";
+import { renderAdminMessages, renderApplications, renderInbox, renderJobs, renderResults, renderShortlist, renderWork, reportCards, say, showTalentId, writeTalentSchema } from "./ui.js";
 
 function setMode(next) {
   if (next === "up" && localStorage.getItem(STORAGE.ineligible) === "1") next = "in";
@@ -171,6 +171,8 @@ function setUser(next) {
   $("auth-card").hidden = Boolean(next);
   $("profile-form").hidden = !next;
   $("pay-card").hidden = !next;
+  $("job-form").hidden = !next;
+  $("shortlist").hidden = !next;
   $("admin-box").hidden = true;
   $("review-box").hidden = true;
   $("report-box").hidden = true;
@@ -179,16 +181,19 @@ function setUser(next) {
     loadMine();
     loadAdmin();
     loadPay();
+    loadMarket();
   }
+  loadJobs();
 }
 
 async function loadPay() {
   const note = $("pay-note");
   const preview = $("trial-preview");
-  const end = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+  const end = new Date();
+  end.setMonth(end.getMonth() + 3);
   const endLabel = end.toLocaleDateString("en-GH", { timeZone: "Africa/Accra", day: "numeric", month: "long", year: "numeric" });
   const email = state.user && state.user.email ? state.user.email : "your sign-in email";
-  if (preview) preview.textContent = "The free trial is for " + email + " and would end on " + endLabel + ". After that, GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.";
+  if (preview) preview.textContent = "The free trial is for " + email + " and would end on " + endLabel + ". After that, GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year.";
   const sub = await api.loadSubscription(state.user.id);
   if (sub.error) {
     note.textContent = "The plan table is not ready yet. Run the SQL block once, then refresh.";
@@ -199,7 +204,7 @@ async function loadPay() {
   if (expiry && new Date(expiry) > new Date()) {
     note.textContent = (status === "trial" ? "Free trial until " : status === "cancelled" ? "Cancelled. Access until " : "Paid until ")
       + new Date(expiry).toLocaleDateString("en-GH", { timeZone: "Africa/Accra", day: "numeric", month: "long", year: "numeric" })
-      + ". A new payment adds 2 months, 4 months, or 1 year.";
+      + ". A new payment adds 3 months, 6 months, or 1 year.";
   }
   const reference = new URLSearchParams(location.search).get("reference");
   if (!reference || state.payChecked) return;
@@ -224,6 +229,19 @@ async function pay(plan, button) {
   location.href = started.data.authorization_url;
 }
 
+function loadJobs() {
+  if (!getClient()) return;
+  api.listJobs().then((result) => renderJobs(result.data, result.error && result.error.message));
+}
+
+async function loadMarket() {
+  if (!state.user) return;
+  const saved = await api.listShortlist(state.user.id);
+  renderShortlist(saved.data || []);
+  const apps = await api.listMyApplications(state.user.id);
+  renderApplications(apps.data, apps.error && apps.error.message);
+}
+
 function connect() {
   const saved = readKeys();
   $("sb-url").value = saved.url;
@@ -241,6 +259,7 @@ function connect() {
   say(MESSAGES.connected);
   pingServices();
   search();
+  loadJobs();
 }
 
 async function pingServices() {
@@ -351,8 +370,8 @@ export function bind() {
     say(MESSAGES.signedOut);
   };
   $("pay-now").onclick = () => pay("year", $("pay-now"));
-  $("pay-four").onclick = () => pay("four_months", $("pay-four"));
-  $("pay-two").onclick = () => pay("two_months", $("pay-two"));
+  $("pay-four").onclick = () => pay("six_months", $("pay-four"));
+  $("pay-two").onclick = () => pay("three_months", $("pay-two"));
   $("start-trial").onclick = async () => {
     if (!getClient() || !state.user) return say(MESSAGES.connectFirst);
     const result = await api.startTrial();
@@ -479,6 +498,18 @@ export function bind() {
     }
     const report = event.target.closest("button.report");
     const message = event.target.closest("button.message");
+    const shortlist = event.target.closest("button.shortlist");
+    if (shortlist) {
+      if (!state.user) return say(MESSAGES.connectFirst);
+      const talentUserId = shortlist.getAttribute("data-id") || "";
+      if (talentUserId === state.user.id) return say("You cannot shortlist your own Talent ID.");
+      api.saveTalent(state.user.id, talentUserId).then((result) => {
+        if (result.error) return say(result.error.message);
+        say("Saved to your shortlist. Contact stays hidden until they accept a request.");
+        loadMarket();
+      });
+      return;
+    }
     if (report) {
       if (!state.user) return say(MESSAGES.signInReport);
       state.reportUserId = report.getAttribute("data-id") || "";
@@ -494,6 +525,47 @@ export function bind() {
     $("message-who").textContent = message.getAttribute("data-name") || "";
     $("message-box").hidden = false;
   });
+  $("job-form").onsubmit = async (event) => {
+    event.preventDefault();
+    if (!state.user) return say(MESSAGES.connectFirst);
+    const row = {
+      employer_id: state.user.id,
+      title: $("job-title").value.trim(),
+      skill: $("job-skill").value.trim(),
+      town: $("job-town").value.trim(),
+      country: $("job-country").value,
+      details: $("job-details").value.trim(),
+    };
+    if (BLOCKED_SKILL.test(row.skill)) return say(MESSAGES.blockedSkill);
+    const blocked = moderateText([row.title, row.skill, row.town, row.details]);
+    if (blocked) return say(blocked);
+    const { error } = await api.postJob(row);
+    if (error) return say(error.message);
+    $("job-form").reset();
+    say("Job posted. It shows the skill and the town, not your email.");
+    loadJobs();
+  };
+  $("job-list").addEventListener("click", (event) => {
+    const apply = event.target.closest("button.apply");
+    if (!apply) return;
+    if (!state.user) return say(MESSAGES.connectFirst);
+    state.jobId = apply.getAttribute("data-id") || "";
+    $("apply-who").textContent = apply.getAttribute("data-title") || "";
+    $("apply-box").hidden = false;
+  });
+  $("send-apply").onclick = async () => {
+    if (!state.user || !state.jobId) return say(MESSAGES.connectFirst);
+    const note = $("apply-note").value.trim();
+    const blocked = moderateText([note]);
+    if (blocked) return say(blocked);
+    if (note.length < 8) return say("Write at least 8 characters.");
+    const { error } = await api.applyToJob(state.jobId, state.user.id, note);
+    if (error) return say(error.message);
+    $("apply-note").value = "";
+    $("apply-box").hidden = true;
+    say("Application sent. Your email stays private.");
+    loadMarket();
+  };
   $("send-message").onclick = async () => {
     if (!getClient() || !state.user || !state.messageTalentId) return say(MESSAGES.signInMessage);
     const body = $("message-body").value.trim();

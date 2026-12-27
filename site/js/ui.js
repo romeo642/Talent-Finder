@@ -83,7 +83,7 @@ export function renderResults(people, byUser, openIds) {
     const open = allowed.has(person.user_id);
     const contact = messagingLinks(person, open);
     const messageButton = open ? "<button type='button' class='secondary message' data-id='" + esc(person.user_id) + "' data-name='" + esc(person.display_name) + "'>Message this Talent ID</button>" : "";
-    return "<article class='person'>" + images + "<div><p class='skill'>" + esc(person.skill) + "</p><h3 style='margin:4px 0'>" + esc(person.display_name) + "</h3><p class='muted'>Talent ID " + esc(talentId(person.country, person.user_id)) + " · " + esc(person.years) + " years · " + esc(person.place) + ", " + esc(person.country) + "</p><p style='margin-top:8px'>" + esc(person.about) + "</p>" + records + contact + "<p class='muted' style='margin-top:8px'>Do your own due diligence before you hire.</p>" + cardShare(person) + "<div class='actions'><button type='button' class='secondary report' data-id='" + esc(person.user_id) + "' data-name='" + esc(person.display_name) + "'>Report this profile</button>" + messageButton + "</div></div></article>";
+    return "<article class='person'>" + images + "<div><p class='skill'>" + esc(person.skill) + "</p><h3 style='margin:4px 0'>" + esc(person.display_name) + "</h3><p class='muted'>Talent ID " + esc(talentId(person.country, person.user_id)) + " · " + esc(person.years) + " years · " + esc(person.place) + ", " + esc(person.country) + "</p><p style='margin-top:8px'>" + esc(person.about) + "</p>" + records + contact + "<p class='muted' style='margin-top:8px'>Do your own due diligence before you hire.</p>" + cardShare(person) + "<div class='actions'><button type='button' class='secondary shortlist' data-id='" + esc(person.user_id) + "'>Shortlist</button><button type='button' class='secondary report' data-id='" + esc(person.user_id) + "' data-name='" + esc(person.display_name) + "'>Report this profile</button>" + messageButton + "</div></div></article>";
   }).join("");
 }
 
@@ -146,6 +146,37 @@ export function renderAdminMessages(rows) {
     : "<p class='muted'>No messages yet.</p>";
 }
 
+export function renderJobs(rows, error) {
+  const box = $("job-list");
+  if (!box) return;
+  if (error) {
+    box.innerHTML = "<p class='muted'>" + esc(error) + "</p>";
+    return;
+  }
+  box.innerHTML = rows && rows.length
+    ? rows.map((row) => "<article class='note'><p class='skill'>" + esc(row.skill) + "</p><h3 style='margin:4px 0'>" + esc(row.title) + "</h3><p class='muted'>" + esc(row.town) + ", " + esc(row.country) + "</p><p style='margin-top:8px'>" + esc(row.details) + "</p><div class='actions'><button type='button' class='apply' data-id='" + esc(row.id) + "' data-title='" + esc(row.title) + "'>Apply</button></div></article>").join("")
+    : "<p class='muted'>No open jobs yet.</p>";
+}
+
+export function renderShortlist(rows) {
+  const box = $("shortlist-list");
+  if (!box) return;
+  box.innerHTML = rows && rows.length
+    ? rows.map((row) => "<article class='note'><p>" + esc(row.display_name || "Saved talent") + "</p><p class='muted'>" + esc(row.skill || "") + (row.place ? " · " + esc(row.place) : "") + "</p></article>").join("")
+    : "<p class='muted'>No one saved yet. Open Find and press Shortlist.</p>";
+}
+
+export function renderApplications(rows, error) {
+  const box = $("application-list");
+  if (!box) return;
+  if (error) {
+    box.innerHTML = "<p class='muted'>" + esc(error) + "</p>";
+    return;
+  }
+  box.innerHTML = rows && rows.length
+    ? rows.map((row) => "<article class='note'><p>" + esc(row.title || "Application") + "</p><p class='muted'>" + esc(row.note || "") + "</p></article>").join("")
+    : "<p class='muted'>No applications yet.</p>";
+}
 export function showTalentId(country, userId) {
   $("talent-id").hidden = false;
   $("talent-id").textContent = "Your Talent ID is " + talentId(country, userId) + ". It stays with this account. You can edit the post, add or remove photos and records, or delete the account.";

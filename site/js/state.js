@@ -8,6 +8,7 @@ export const state = {
   workItems: [],
   adminFactorId: "",
   messageTalentId: "",
+  jobId: "",
   payChecked: false,
   services: null,
 };

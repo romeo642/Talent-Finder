@@ -5,15 +5,15 @@ export const SUPABASE_KEY = "sb_publishable_jPtS5iBQM7n5EQXgtxu5Zw_9Ezk1Ley";
 
 export const COUNTRIES = ["Ghana", "Zambia", "Nigeria"];
 
-/** Plans in pesewas. The trial is free and lasts 3 days. */
+/** Plans in pesewas. The trial is free and lasts 3 months. */
 export const PLANS = {
-  trial: { days: 3, amount: 0, label: "3 days free" },
-  two_months: { months: 2, amount: 1000, label: "GH₵10 for 2 months" },
-  four_months: { months: 4, amount: 2000, label: "GH₵20 for 4 months" },
-  year: { months: 12, amount: 5000, label: "GH₵50 for 1 year" },
+  trial: { months: 3, amount: 0, label: "3 months free" },
+  three_months: { months: 3, amount: 1000, label: "GH₵10 for 3 months" },
+  six_months: { months: 6, amount: 2000, label: "GH₵20 for 6 months" },
+  year: { months: 12, amount: 3000, label: "GH₵30 for 1 year" },
 };
 
-export const PLAN_COPY = "Start with a 3-day free trial. Then GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Paystack takes the payment. The app does not store a card number.";
+export const PLAN_COPY = "Start with a 3-month free trial. Then GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year. Paystack takes the payment. The app does not store a card number.";
 
 export const SKILLS = [
   "Home tutor", "Gardener", "Painter", "Plumber", "Electrician", "Carpenter", "Welder", "Tailor",
@@ -61,8 +61,8 @@ export const MESSAGES = {
   badDob: "Type a real day, month, and year of birth.",
   signedIn: "Signed in.",
   signedOut: "Signed out.",
-  accountCreated: "Account created. You can start a 3-day free trial, then choose GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year. Confirm the email, then sign in.",
-  accountCreatedLive: "Account created. You can start a 3-day free trial, then choose GH₵10 for 2 months, GH₵20 for 4 months, or GH₵50 for 1 year.",
+  accountCreated: "Account created. You can start a 3-month free trial, then choose GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year. Confirm the email, then sign in.",
+  accountCreatedLive: "Account created. You can start a 3-month free trial, then choose GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year.",
   signUpFailed: "Sign-up did not finish. Check the email and password, wait a moment, and try again.",
   signingUp: "Creating your account…",
   resetSent: "Password reset email sent. Check the inbox.",

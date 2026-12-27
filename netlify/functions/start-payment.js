@@ -1,6 +1,6 @@
 // POST /.netlify/functions/start-payment
-// Body: { "plan": "two_months" | "four_months" | "year", "channel": "card" | "mobile_money" }
-// GH₵10 for 2 months, GH₵20 for 4 months, GH₵50 for 1 year. The secret stays on the server.
+// Body: { "plan": "three_months" | "six_months" | "year", "channel": "card" | "mobile_money" }
+// GH₵10 for 3 months, GH₵20 for 6 months, GH₵30 for 1 year. The secret stays on the server.
 
 import { planById } from "./lib/prices.js";
 
@@ -38,7 +38,7 @@ export async function handler(event) {
   } catch {
     return reply(400, { error: "Bad JSON" });
   }
-  if (!plan) return reply(400, { error: "Choose 2 months, 4 months, or 1 year." });
+  if (!plan) return reply(400, { error: "Choose 3 months, 6 months, or 1 year." });
   if (!token) return reply(400, { error: "Sign in again before paying." });
 
   const userResponse = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, {

@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Talent Finder">
-  <rect width="64" height="64" rx="14" fill="#14213A"/>
-  <circle cx="28" cy="30" r="16" fill="none" stroke="#F1EDE6" stroke-width="3"/>
-  <path d="M28 20.5l1.6 4.2h4.4l-3.5 2.6 1.3 4.2-3.8-2.6-3.8 2.6 1.3-4.2-3.5-2.6h4.4z" fill="#D4923A"/>
-  <circle cx="28" cy="33.5" r="1.7" fill="#F1EDE6"/>
-  <path d="M24.2 38.2c1.1-1.6 2.4-2.2 3.8-2.2s2.7.6 3.8 2.2" fill="none" stroke="#F1EDE6" stroke-width="1.6" stroke-linecap="round"/>
-  <path d="M40 44c6-2 10-8 9-16" fill="none" stroke="#F28C28" stroke-width="3.2" stroke-linecap="round"/>
+  <rect width="64" height="64" rx="16" fill="#14213A"/>
+  <circle cx="26.5" cy="26.5" r="15" fill="none" stroke="#F7F1E8" stroke-width="3"/>
+  <path d="M26.5 17.6l1.45 3.7h3.9l-3.15 2.3 1.2 3.75-3.4-2.35-3.4 2.35 1.2-3.75-3.15-2.3h3.9z" fill="#F28C28"/>
+  <circle cx="26.5" cy="29.4" r="1.45" fill="#F7F1E8"/>
+  <path d="M22.7 34.2c1.05-1.55 2.35-2.25 3.8-2.25s2.75.7 3.8 2.25" fill="none" stroke="#F7F1E8" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M37.2 37.8c3.4 4.4 8.6 6.2 13.2 3.1" fill="none" stroke="#2AA8B0" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="51.2" cy="39.6" r="2.5" fill="#F28C28"/>
 </svg>

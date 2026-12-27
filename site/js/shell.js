@@ -152,7 +152,7 @@
     const inst = document.createElement('button');
     inst.type = 'button';
     inst.className = 'secondary';
-    inst.textContent = 'Install app';
+    inst.textContent = 'Install';
     inst.hidden = true;
     const slot = document.querySelector('.head-actions') || hdr;
     slot.appendChild(inst);
