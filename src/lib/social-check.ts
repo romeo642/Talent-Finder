@@ -1,4 +1,4 @@
-/** A short code the person puts on a social profile. Talent Finder does not log into that network. */
+/** A short code the person puts on a social profile. Skills Connect does not log into that network. */
 export function socialCode(listingId: string, network: string): string {
   let hash = 2166136261;
   const text = `${listingId}:${network}`;

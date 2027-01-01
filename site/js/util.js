@@ -30,10 +30,10 @@ export function pad(number) {
   return String(number).padStart(2, "0");
 }
 
-export function readDob() {
-  const day = Number($("dob-day").value);
-  const month = Number($("dob-month").value);
-  const year = Number($("dob-year").value);
+export function readDob(prefix = "dob") {
+  const day = Number($(prefix + "-day").value);
+  const month = Number($(prefix + "-month").value);
+  const year = Number($(prefix + "-year").value);
   if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year)) return null;
   if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) return null;
   const date = new Date(year, month - 1, day);

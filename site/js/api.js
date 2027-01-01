@@ -37,6 +37,62 @@ export async function resetPassword(email) {
   return client.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/" });
 }
 
+export async function signInWithApple() {
+  const client = db();
+  if (!client) return missing();
+  return client.auth.signInWithOAuth({
+    provider: "apple",
+    options: {
+      redirectTo: location.origin + location.pathname,
+      scopes: "name email",
+    },
+  });
+}
+
+export async function linkApple() {
+  const client = db();
+  if (!client) return missing();
+  return client.auth.linkIdentity({
+    provider: "apple",
+    options: {
+      redirectTo: location.origin + location.pathname + "#account",
+      scopes: "name email",
+    },
+  });
+}
+
+export async function saveAppleProfile(name) {
+  const client = db();
+  if (!client) return missing();
+  const data = { age_ok: true, apple_name_saved: true };
+  if (name) data.full_name = name;
+  return client.auth.updateUser({ data });
+}
+
+export async function revokeApple(refreshToken) {
+  const access = await sessionToken();
+  if (!access || !refreshToken) return { data: null, error: null };
+  try {
+    const response = await fetch("/.netlify/functions/apple-revoke", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + access, "Content-Type": "application/json" },
+      body: JSON.stringify({ token: refreshToken }),
+    });
+    if (response.status === 503) return { data: null, error: { message: "not-configured" } };
+    if (!response.ok) return { data: null, error: { message: "Apple could not revoke the sign-in." } };
+    return { data: true, error: null };
+  } catch (error) {
+    return { data: null, error: { message: "Apple could not be reached." } };
+  }
+}
+
+export async function currentSession() {
+  const client = db();
+  if (!client) return null;
+  const { data } = await client.auth.getSession();
+  return data.session || null;
+}
+
 export async function signOut() {
   const client = db();
   if (!client) return missing();
@@ -198,7 +254,7 @@ export async function unenrollFactor(factorId) {
 export async function enrollAdminCode() {
   const client = db();
   if (!client) return missing();
-  return client.auth.mfa.enroll({ factorType: "totp", friendlyName: "Talent Finder admin" });
+  return client.auth.mfa.enroll({ factorType: "totp", friendlyName: "Skills Connect admin" });
 }
 
 export async function challengeFactor(factorId) {

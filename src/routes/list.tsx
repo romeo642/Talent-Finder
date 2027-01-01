@@ -480,7 +480,7 @@ function Wizard({ existing }: { existing: PublicListing | null }) {
         <p className="text-sm font-medium text-muted">Security check</p>
         <h1 className="mt-2 font-display text-title">Are you 18 or older?</h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          Talent Finder only publishes listings from adults. You cannot create an ID if you are under {MIN_AGE}.
+          Skills Connect only publishes listings from adults. You cannot create an ID if you are under {MIN_AGE}.
         </p>
         {error ? (
           <div className="mt-4">
@@ -509,7 +509,7 @@ function Wizard({ existing }: { existing: PublicListing | null }) {
   if (adult === "no") {
     return (
       <section className="mx-auto max-w-lg">
-        <h1 className="font-display text-title">You can't create a Talent Finder ID yet</h1>
+        <h1 className="font-display text-title">You can't create a Skills Connect ID yet</h1>
         <p className="mt-3 text-muted">This directory is limited to people who are 18 or older.</p>
         <Link to="/" className="mt-6 inline-flex text-sm font-semibold text-accent">
           Back home
@@ -620,7 +620,7 @@ function Wizard({ existing }: { existing: PublicListing | null }) {
                 ))}
               </select>
             </Field>
-            <Field label="Community" hint="This becomes part of your Talent Finder ID.">
+            <Field label="Community" hint="This becomes part of your Skills Connect ID.">
               <select
                 className={controlClass}
                 value={form.communityCode}
@@ -838,7 +838,7 @@ function Wizard({ existing }: { existing: PublicListing | null }) {
         {step === 3 ? (
           <div className="grid gap-4">
             <p className="text-sm leading-relaxed text-muted">Contact is optional. Choose one.</p>
-            <Field label="Name" hint="The name on your Talent Finder ID.">
+            <Field label="Name" hint="The name on your Skills Connect ID.">
               <input
                 value={form.displayName}
                 onChange={(event) => patch({ displayName: event.target.value })}
@@ -955,7 +955,7 @@ function Wizard({ existing }: { existing: PublicListing | null }) {
                 <p className="text-sm">
                   One-time fee <span className="font-mono tabular-nums">{country.feeLabel}</span>. After it is paid, your ID
                   is live in {country.name}. The people opened most often appear first there. Paystack opens the method
-                  you pick. Talent Finder never asks for a card number.
+                  you pick. Skills Connect never asks for a card number.
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {methodsFor(country.code).map((method) => (
@@ -994,7 +994,7 @@ function Wizard({ existing }: { existing: PublicListing | null }) {
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted">
                   {checkout.live
-                    ? "Scan the code or open Paystack to finish. Talent Finder does not collect the wallet PIN or the card."
+                    ? "Scan the code or open Paystack to finish. Skills Connect does not collect the wallet PIN or the card."
                     : "This preview does not charge you. Scan the code on your phone, or confirm here. No card number is collected."}
                 </p>
                 <div className="mt-4">

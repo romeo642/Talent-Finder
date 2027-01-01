@@ -54,7 +54,7 @@ function CountryPage() {
   if (!country) {
     return (
       <Shell>
-        <h1 className="font-display text-title">That country is not on Talent Finder.</h1>
+        <h1 className="font-display text-title">That country is not on Skills Connect.</h1>
         <Link to="/countries" className="mt-6 inline-flex text-sm font-semibold text-accent">
           All countries
         </Link>

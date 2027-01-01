@@ -63,14 +63,14 @@ function CardPage() {
   if (!user) {
     return (
       <Shell>
-        <SignInPanel title="Sign in to see your Talent Finder ID" callbackURL="/card" />
+        <SignInPanel title="Sign in to see your Skills Connect ID" callbackURL="/card" />
       </Shell>
     );
   }
 
   return (
     <Shell>
-      <h1 className="font-display text-title">Your Talent Finder ID</h1>
+      <h1 className="font-display text-title">Your Skills Connect ID</h1>
       {error ? (
         <div className="mt-4">
           <Note>{error}</Note>

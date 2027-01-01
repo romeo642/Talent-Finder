@@ -17,7 +17,7 @@ function Home() {
 
   useEffect(() => {
     const page = window.location.origin + "/";
-    const text = "Talent Finder finds a plumber, electrician, carpenter and other skilled hands near you. " + page;
+    const text = "Skills Connect finds a plumber, electrician, carpenter and other skilled hands near you. " + page;
     const whatsapp = document.getElementById("share-whatsapp");
     if (whatsapp) whatsapp.setAttribute("href", "https://wa.me/?text=" + encodeURIComponent(text));
     const facebook = document.getElementById("share-facebook");
@@ -63,10 +63,10 @@ function Home() {
     <Shell>
       <section className="grid items-center gap-8 md:grid-cols-2">
         <div>
-          <h1 className="sr-only">Talent Finder</h1>
-          <img src="/logo.jpg?v=finder" alt="Talent Finder" className="h-auto w-full max-w-xs" />
+          <h1 className="sr-only">Skills Connect</h1>
+          <img src="/logo.jpg?v=finder" alt="Skills Connect" className="h-auto w-full max-w-xs" />
           <p className="mt-4 max-w-md text-lg leading-relaxed text-muted">
-            Talent Finder is how a home, a factory, or a company finds a skilled hand. Search a plumber, electrician,
+            Skills Connect is how a home, a factory, or a company finds a skilled hand. Search a plumber, electrician,
             carpenter, welder, painter, gardener, tailor, cleaner, cook, or home tutor nearby. They show their best work,
             get an ID, and you open it.
           </p>
@@ -116,7 +116,7 @@ function Home() {
           <div className="absolute top-0 left-0 hidden h-[88%] w-[88%] rounded-card border border-ink md:block" aria-hidden="true" />
           <img
             src="/samples/painter.jpg"
-            alt="A freshly painted room, the kind of work a Talent Finder listing shows"
+            alt="A freshly painted room, the kind of work a Skills Connect listing shows"
             className="relative aspect-work w-full rounded-card object-cover"
           />
           <p className="absolute top-3 right-3 rounded-full border border-ink bg-paper px-3 py-1 font-mono text-xs tracking-widest md:top-9 md:right-3">
@@ -162,10 +162,10 @@ function Home() {
       </section>
 
       <section className="mt-16">
-        <h2 className="font-display text-title">The listing fee, after you are on Talent Finder</h2>
+        <h2 className="font-display text-title">The listing fee, after you are on Skills Connect</h2>
         <p className="mt-3 max-w-2xl text-muted">
           The connection comes first. A small one-time fee publishes the ID in that country. The ID people open most
-          often moves ahead of the others. Adults only. Talent Finder does not
+          often moves ahead of the others. Adults only. Skills Connect does not
           take a cut of the job. Paystack charges it in local currency, by mobile money, QR, transfer, or card.
         </p>
         <ul className="fees mt-6 divide-y divide-line rounded-card border border-line bg-paper">
@@ -194,7 +194,7 @@ function Home() {
 
       <section className="mt-16">
         <div className="flex items-end gap-4">
-          <h2 className="font-display text-title">People on Talent Finder</h2>
+          <h2 className="font-display text-title">People on Skills Connect</h2>
           <span className="mb-2 hidden h-px flex-1 bg-ink/25 sm:block" aria-hidden="true" />
           <Link to="/find" className="text-sm font-semibold text-accent">
             Browse all

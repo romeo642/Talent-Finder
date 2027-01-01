@@ -31,6 +31,38 @@ button, a, input, select, textarea { touch-action: manipulation; }
 
 .ad { display: none !important; }
 
+#install-sheet, #update-bar {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  z-index: 40;
+  background: #fff;
+  color: #2B1240;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 16px 40px rgba(43, 18, 64, 0.25);
+}
+#update-bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+#install-sheet[hidden], #update-bar[hidden] { display: none !important; }
+.apple-btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #000;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.apple-btn svg { width: 16px; height: 18px; fill: currentColor; flex: none; }
+.apple-btn:hover { filter: none; background: #1a1a1a; color: #fff; }
+
 body[data-view="find"] main > [data-v]:not([data-v="find"]),
 body[data-view="account"] main > [data-v]:not([data-v="account"]),
 body[data-view="about"] main > [data-v]:not([data-v="about"]) { display: none !important; }

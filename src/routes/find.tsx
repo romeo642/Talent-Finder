@@ -107,7 +107,7 @@ function FindPage() {
     <Shell>
       <h1 className="font-display text-title">Find a skilled hand</h1>
       <p className="mt-3 max-w-2xl text-muted">
-        Filter by place and skill, or paste a Talent Finder ID. Sample profiles are marked and are not real people.
+        Filter by place and skill, or paste a Skills Connect ID. Sample profiles are marked and are not real people.
       </p>
 
       <form
@@ -119,7 +119,7 @@ function FindPage() {
           <input
             value={q}
             onChange={(event) => setQ(event.target.value)}
-            placeholder="Name, town, skill, or Talent Finder ID"
+            placeholder="Name, town, skill, or Skills Connect ID"
             className={controlClass}
           />
         </label>

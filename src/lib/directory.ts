@@ -1,5 +1,5 @@
 export const DUE_DILIGENCE =
-  "Talent Finder is a directory only. We do not employ, recommend, vet, or guarantee any person listed. Before you contact, meet, hire, or pay anyone, do your own due diligence. Meet in a public place, confirm who they are, and never send money in advance to someone you have not met.";
+  "Skills Connect is a directory only. We do not employ, recommend, vet, or guarantee any person listed. Before you contact, meet, hire, or pay anyone, do your own due diligence. Meet in a public place, confirm who they are, and never send money in advance to someone you have not met.";
 
 export type PublicListing = {
   id: string;

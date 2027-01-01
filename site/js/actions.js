@@ -165,18 +165,44 @@ async function loadAdmin() {
   renderAdminMessages(messages.data || []);
 }
 
+function isAppleUser(user) {
+  if (!user) return false;
+  const identities = user.identities || [];
+  if (identities.some((item) => item.provider === "apple")) return true;
+  return Boolean(user.app_metadata && user.app_metadata.provider === "apple");
+}
+
+function appleNeedsAge(user) {
+  return isAppleUser(user) && !(user.user_metadata && user.user_metadata.age_ok === true);
+}
+
+function appleName(user) {
+  const meta = (user && user.user_metadata) || {};
+  return meta.full_name || meta.name || [meta.given_name, meta.family_name].filter(Boolean).join(" ").trim();
+}
+
 function setUser(next) {
   state.user = next;
+  const locked = appleNeedsAge(next);
   $("sign-out").hidden = !next;
   $("auth-card").hidden = Boolean(next);
-  $("profile-form").hidden = !next;
-  $("pay-card").hidden = !next;
-  $("job-form").hidden = !next;
-  $("shortlist").hidden = !next;
+  $("apple-age").hidden = !locked;
+  $("profile-form").hidden = !next || locked;
+  $("pay-card").hidden = !next || locked;
+  $("job-form").hidden = !next || locked;
+  $("shortlist").hidden = !next || locked;
+  const link = $("apple-link");
+  if (link) link.hidden = !next || isAppleUser(next);
   $("admin-box").hidden = true;
   $("review-box").hidden = true;
   $("report-box").hidden = true;
   $("message-box").hidden = true;
+  if (next && locked) {
+    if (location.hash !== "#account") location.hash = "account";
+    const relay = next.email && next.email.indexOf("privaterelay.appleid.com") !== -1;
+    say(relay ? MESSAGES.appleAgeNeed + " Apple hid the email, and this app can still use that private address." : MESSAGES.appleAgeNeed);
+    return;
+  }
   if (next) {
     loadMine();
     loadAdmin();
@@ -310,6 +336,57 @@ export function bind() {
   };
   $("tab-in").onclick = () => setMode("in");
   $("tab-up").onclick = () => setMode("up");
+  $("apple-sign-in").onclick = async () => {
+    if (!getClient()) return say(MESSAGES.connectFirst);
+    if (state.mode === "up" && localStorage.getItem(STORAGE.ineligible) === "1") {
+      lockSignup();
+      return say(MESSAGES.under18Closed);
+    }
+    say(MESSAGES.appleOpened);
+    const result = await api.signInWithApple();
+    if (result.error) {
+      const text = result.error.message || "";
+      return say(/not enabled|unsupported provider/i.test(text) ? MESSAGES.appleNotEnabled : text || MESSAGES.appleFailed);
+    }
+  };
+  $("apple-link").onclick = async () => {
+    if (!getClient() || !state.user) return say(MESSAGES.signInFirst);
+    if (isAppleUser(state.user)) return;
+    say(MESSAGES.appleOpened);
+    const result = await api.linkApple();
+    if (result.error) return say(result.error.message || MESSAGES.appleFailed);
+  };
+  $("apple-cal").addEventListener("change", () => {
+    const value = $("apple-cal").value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return;
+    const [year, month, day] = value.split("-");
+    $("apple-year").value = String(Number(year));
+    $("apple-month").value = String(Number(month));
+    $("apple-day").value = String(Number(day));
+  });
+  $("apple-age-go").onclick = async () => {
+    if (!state.user || !appleNeedsAge(state.user)) return;
+    if (!$("apple-privacy").checked) return say(MESSAGES.privacyBox);
+    const dob = readDob("apple");
+    if (!dob) return say(MESSAGES.badDob);
+    if (ageOf(dob) < LIMITS.minAge) {
+      lockSignup();
+      await api.deleteAccount();
+      try { await api.signOut(); } catch (ignore) { /* already closed */ }
+      $("apple-day").value = "";
+      $("apple-month").value = "";
+      $("apple-year").value = "";
+      $("apple-cal").value = "";
+      return say(MESSAGES.under18);
+    }
+    $("apple-day").value = "";
+    $("apple-month").value = "";
+    $("apple-year").value = "";
+    $("apple-cal").value = "";
+    const saved = await api.saveAppleProfile(appleName(state.user));
+    if (saved.error) return say(saved.error.message);
+    say(MESSAGES.signedIn);
+  };
   $("dob-day").addEventListener("input", syncFromParts);
   $("dob-month").addEventListener("input", syncFromParts);
   $("dob-year").addEventListener("input", syncFromParts);
@@ -651,11 +728,14 @@ export function bind() {
   $("delete-profile").onclick = async () => {
     if (!getClient() || !state.user) return say(MESSAGES.signInFirst);
     if (!window.confirm(MESSAGES.deleteConfirm)) return;
+    const session = await api.currentSession();
+    const refresh = session && session.provider_refresh_token;
+    const revoked = await api.revokeApple(refresh);
     await api.deleteOwnProfile(state.user.id);
     const { error } = await api.deleteAccount();
     state.photoData = "";
     try { await api.signOut(); } catch (ignore) { /* the login may already be gone */ }
-    say(error ? MESSAGES.deletedPartial : MESSAGES.deleted);
+    say(error ? MESSAGES.deletedPartial : revoked.error && revoked.error.message === "not-configured" ? MESSAGES.appleRevokeLater : MESSAGES.deleted);
   };
   $("share-copy").onclick = async () => {
     try {

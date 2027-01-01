@@ -75,7 +75,7 @@ export const CONSENT_COPY: Record<"en" | "fr", ConsentCopy> = {
   en: {
     title: "Publish my profile",
     lines: [
-      "Your profile will be public to people in {country} who use Talent Finder Africa.",
+      "Your profile will be public to people in {country} who use Skills Connect.",
       "These details will be shown: name, skill, Area-Region, photos of your work, and the social buttons you choose. Phone and email stay hidden until you accept a request.",
       "You must be 18 or older. People can message or share your profile. You can hide or delete it at any time.",
     ],
@@ -92,7 +92,7 @@ export const CONSENT_COPY: Record<"en" | "fr", ConsentCopy> = {
   fr: {
     title: "Publier mon profil",
     lines: [
-      "Votre profil sera public pour les personnes au {country} qui utilisent Talent Finder Africa.",
+      "Votre profil sera public pour les personnes au {country} qui utilisent Skills Connect.",
       "Ces détails seront montrés : nom, métier, quartier et région, photos de votre travail, et les boutons sociaux que vous choisissez. Le téléphone et l'e-mail restent cachés tant que vous n'acceptez pas une demande.",
       "Vous devez avoir 18 ans ou plus. Les gens peuvent écrire ou partager votre profil. Vous pouvez le masquer ou le supprimer à tout moment.",
     ],
@@ -137,7 +137,7 @@ const CURRENT_EN: PolicyDoc = {
   title: "Privacy Policy",
   summaryTitle: "In short",
   summary: [
-    "Talent Finder Africa is a directory of skilled hands. We run the service.",
+    "Skills Connect is a directory of skilled hands. We run the service.",
     `Privacy questions: ${PRIVACY_CONTACT.email} or ${PRIVACY_CONTACT.phone}.`,
     "We do not sell your data to advertisers. People in another country do not see your profile.",
     "You can see, correct, download, hide, or delete your data.",
@@ -146,7 +146,7 @@ const CURRENT_EN: PolicyDoc = {
     {
       heading: "Who we are",
       paragraphs: [
-        "Talent Finder Africa runs this directory.",
+        "Skills Connect runs this directory.",
         `For privacy questions, email ${PRIVACY_CONTACT.email} or call ${PRIVACY_CONTACT.phone}.`,
         `If you cannot sign in, you can still ask us to delete your data. We answer within ${RETENTION.deletionDays} days.`,
       ],
@@ -183,7 +183,7 @@ const CURRENT_EN: PolicyDoc = {
         `Payment records stay ${RETENTION.payments}.`,
         `Click logs stay ${RETENTION.clicksMonths} months.`,
         `A deleted account is removed within ${RETENTION.deletionDays} days, apart from records the law requires.`,
-        "Data is stored on the servers that host Talent Finder Africa.",
+        "Data is stored on the servers that host Skills Connect.",
       ],
     },
     {
@@ -222,7 +222,7 @@ const CURRENT_FR: PolicyDoc = {
   title: "Politique de confidentialité",
   summaryTitle: "En bref",
   summary: [
-    "Talent Finder Africa est un annuaire de métiers. Nous gérons le service.",
+    "Skills Connect est un annuaire de métiers. Nous gérons le service.",
     `Questions de confidentialité : ${PRIVACY_CONTACT.email} ou ${PRIVACY_CONTACT.phone}.`,
     "Nous ne vendons pas vos données à des publicitaires. Les personnes d'un autre pays ne voient pas votre profil.",
     "Vous pouvez voir, corriger, télécharger, masquer ou supprimer vos données.",
@@ -231,7 +231,7 @@ const CURRENT_FR: PolicyDoc = {
     {
       heading: "Qui nous sommes",
       paragraphs: [
-        "Talent Finder Africa gère cet annuaire.",
+        "Skills Connect gère cet annuaire.",
         `Pour une question de confidentialité, écrivez à ${PRIVACY_CONTACT.email} ou appelez le ${PRIVACY_CONTACT.phone}.`,
         `Si vous ne pouvez pas vous connecter, vous pouvez quand même demander la suppression. Nous répondons sous ${RETENTION.deletionDays} jours.`,
       ],
@@ -268,7 +268,7 @@ const CURRENT_FR: PolicyDoc = {
         "Les paiements restent aussi longtemps que la loi l'exige.",
         `Les journaux de clics restent ${RETENTION.clicksMonths} mois.`,
         `Un compte supprimé est retiré sous ${RETENTION.deletionDays} jours, sauf les dossiers que la loi impose de garder.`,
-        "Les données sont stockées sur les serveurs qui hébergent Talent Finder Africa.",
+        "Les données sont stockées sur les serveurs qui hébergent Skills Connect.",
       ],
     },
     {
@@ -311,7 +311,7 @@ const ARCHIVE_EN: PolicyDoc = {
     {
       heading: "Replaced",
       paragraphs: [
-        "Version 1.0 was a short draft. It said Talent Finder Africa collects only what a profile needs, does not sell data, and does not show a profile outside the person's country.",
+        "Version 1.0 was a short draft. It said Skills Connect collects only what a profile needs, does not sell data, and does not show a profile outside the person's country.",
         "Use version 1.1 for the current rules.",
       ],
     },
@@ -328,7 +328,7 @@ const ARCHIVE_FR: PolicyDoc = {
     {
       heading: "Remplacée",
       paragraphs: [
-        "La version 1.0 était un court brouillon. Elle disait que Talent Finder Africa ne collecte que le nécessaire, ne vend pas les données, et ne montre pas un profil hors du pays de la personne.",
+        "La version 1.0 était un court brouillon. Elle disait que Skills Connect ne collecte que le nécessaire, ne vend pas les données, et ne montre pas un profil hors du pays de la personne.",
         "La version 1.1 est la version en vigueur.",
       ],
     },

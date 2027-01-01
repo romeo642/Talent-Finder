@@ -37,7 +37,7 @@ function HeaderSearch() {
       }}
     >
       <label className="sr-only" htmlFor="header-search">
-        Search a skill, town, name, or Talent Finder ID
+        Search a skill, town, name, or Skills Connect ID
       </label>
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" aria-hidden="true" />
@@ -45,7 +45,7 @@ function HeaderSearch() {
           id="header-search"
           value={q}
           onChange={(event) => setQ(event.target.value)}
-          placeholder="Search a skill, town, name, or Talent Finder ID"
+          placeholder="Search a skill, town, name, or Skills Connect ID"
           className="h-11 w-full rounded-control border border-line bg-bg pr-4 pl-10 text-sm outline-none placeholder:text-faint focus:border-accent"
         />
       </div>
@@ -83,7 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex min-h-16 items-center justify-between gap-3">
             <Link
               to="/"
-              aria-label="Talent Finder home"
+              aria-label="Skills Connect home"
               className="rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <Logo />

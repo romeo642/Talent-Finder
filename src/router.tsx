@@ -8,7 +8,7 @@ import { Link } from "@tanstack/react-router";
 function NotFound() {
   return (
     <Shell>
-      <h1 className="font-display text-title">That page is not on Talent Finder.</h1>
+      <h1 className="font-display text-title">That page is not on Skills Connect.</h1>
       <p className="mt-3 text-muted">The link may be old, or the ID may be typed wrong.</p>
       <Link to="/" className="mt-6 inline-flex text-sm font-semibold text-accent">
         Back home

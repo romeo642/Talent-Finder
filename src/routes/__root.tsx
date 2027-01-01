@@ -3,9 +3,9 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Talent Finder | Find a skilled hand near you";
+const APP_NAME = "Skills Connect | Find a skilled hand near you";
 const APP_DESCRIPTION =
-  "Talent Finder is how a home, a factory, or a company finds a skilled hand. Search a plumber, electrician, carpenter, welder, painter, gardener, tailor, cleaner, cook, or home tutor nearby.";
+  "Skills Connect is how a home, a factory, or a company finds a skilled hand. Search a plumber, electrician, carpenter, welder, painter, gardener, tailor, cleaner, cook, or home tutor nearby.";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -25,7 +25,7 @@ export const Route = createRootRoute({
       { name: "theme-color", content: "#0c7f86" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Talent Finder" },
+      { name: "apple-mobile-web-app-title", content: "Skills Connect" },
     ],
     links: [
       { rel: "icon", type: "image/jpeg", href: "/mark.jpg?v=finder" },
@@ -45,7 +45,7 @@ export const Route = createRootRoute({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "Talent Finder",
+          name: "Skills Connect",
           description: APP_DESCRIPTION,
           inLanguage: "en",
         }),

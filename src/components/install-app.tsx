@@ -21,9 +21,9 @@ const STEPS: Record<string, string> = {
   safari: "In Safari on Mac, choose File, then Add to Dock.",
   firefox: "In Firefox, open the page menu and choose Install, or Add to Home screen on Android.",
   edge: "In Edge, open the menu and choose Apps, then Install this site as an app.",
-  opera: "In Opera, open the menu and choose Install Talent Finder.",
+  opera: "In Opera, open the menu and choose Install Skills Connect.",
   samsung: "In Samsung Internet, open the menu and choose Add page to, then Home screen.",
-  chrome: "In Chrome, open the menu and choose Cast, save, and share, or Install Talent Finder.",
+  chrome: "In Chrome, open the menu and choose Cast, save, and share, or Install Skills Connect.",
   other: "Open the browser menu and look for Install app or Add to Home screen.",
 };
 

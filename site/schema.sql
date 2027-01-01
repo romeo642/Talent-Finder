@@ -1,4 +1,4 @@
--- Talent Finder. Paste this once into the Supabase SQL editor and press Run.
+-- Skills Connect. Paste this once into the Supabase SQL editor and press Run.
 -- Safe to run again. It does not drop tables or rename columns that already exist:
 --   profiles (id, full_name, skill, town, description, country_code, talent_id, role)
 --   work_items (id, owner_id, title, description, category, media_url, link_url, status)

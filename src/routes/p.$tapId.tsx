@@ -173,7 +173,7 @@ function ProfilePage() {
             )}
             {shareUrl ? (
               <div className="mt-5">
-                <QrMark text={shareUrl} caption="Scan to open this Talent Finder ID" />
+                <QrMark text={shareUrl} caption="Scan to open this Skills Connect ID" />
               </div>
             ) : null}
           </section>
@@ -294,7 +294,7 @@ function SocialChecks({ listing }: { listing: PublicListing }) {
     <div className="rounded-control bg-bg p-3 text-sm leading-relaxed text-muted">
       <p className="font-medium text-ink">Check the socials yourself</p>
       <p className="mt-1">
-        Talent Finder does not log into Facebook, TikTok, X, or Instagram. Open the profile and look for the code in the
+        Skills Connect does not log into Facebook, TikTok, X, or Instagram. Open the profile and look for the code in the
         bio or a post.
       </p>
       <ul className="mt-2 grid gap-1">
@@ -311,7 +311,7 @@ function SocialChecks({ listing }: { listing: PublicListing }) {
 function ReportBox({ id }: { id: string }) {
   const [reason, setReason] = useState("fake");
   const [sent, setSent] = useState(false);
-  if (sent) return <p className="text-sm text-muted md:col-span-2">Report sent. Talent Finder Africa does not call anyone a verified person.</p>;
+  if (sent) return <p className="text-sm text-muted md:col-span-2">Report sent. Skills Connect does not call anyone a verified person.</p>;
   return (
     <form
       className="grid gap-3 md:col-span-2"
@@ -323,7 +323,7 @@ function ReportBox({ id }: { id: string }) {
       }}
     >
       <h2 className="font-display text-2xl">Report this profile</h2>
-      <p className="text-sm text-muted">Talent Finder Africa checks the work shown in the photos. It does not guarantee anyone.</p>
+      <p className="text-sm text-muted">Skills Connect checks the work shown in the photos. It does not guarantee anyone.</p>
       <select value={reason} onChange={(event) => setReason(event.target.value)} className="h-12 rounded-control border border-line bg-paper px-3">
         <option value="not their work">Not their work</option>
         <option value="fake">Fake</option>

@@ -60,6 +60,12 @@ export const MESSAGES = {
   privacyBox: "Read the privacy notice, then tick the box.",
   badDob: "Type a real day, month, and year of birth.",
   signedIn: "Signed in.",
+  appleOpened: "Opening Apple…",
+  appleFailed: "Apple sign-in did not finish. Try again, or use email.",
+  appleNotEnabled: "Apple sign-in is not switched on yet. Enable the Apple provider in Supabase, then try again.",
+  appleAgeNeed: "Confirm you are 18 or older before this account can be used.",
+  appleLinked: "Apple is linked to this account.",
+  appleRevokeLater: "The account is deleted here. Apple’s own connection could not be revoked until the server key is added.",
   signedOut: "Signed out.",
   accountCreated: "Account created. You can start a 3-month free trial, then choose GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year. Confirm the email, then sign in.",
   accountCreatedLive: "Account created. You can start a 3-month free trial, then choose GH₵10 for 3 months, GH₵20 for 6 months, or GH₵30 for 1 year.",
@@ -134,4 +140,4 @@ export const MESSAGES = {
   secretPrefix: "If you cannot scan the picture, type this secret into an authenticator app: ",
 };
 
-export const PITCH = "Talent Finder finds a plumber, electrician, carpenter, welder, painter, gardener, tailor, cleaner, cook, or home tutor near you. ";
+export const PITCH = "Skills Connect finds a plumber, electrician, carpenter, welder, painter, gardener, tailor, cleaner, cook, or home tutor near you. ";

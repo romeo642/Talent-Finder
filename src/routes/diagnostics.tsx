@@ -37,7 +37,7 @@ function DiagnosticsPage() {
     client.push({
       id: "camera",
       pass: Boolean(navigator.mediaDevices?.getUserMedia),
-      advice: "The browser can ask for a camera. Talent Finder does not open the camera itself yet.",
+      advice: "The browser can ask for a camera. Skills Connect does not open the camera itself yet.",
     });
     client.push({
       id: "files",
@@ -55,7 +55,7 @@ function DiagnosticsPage() {
       pass: "Notification" in window && Notification.permission === "granted",
       advice:
         "Notification" in window
-          ? `Notification permission is ${Notification.permission}. Talent Finder does not send notifications yet.`
+          ? `Notification permission is ${Notification.permission}. Skills Connect does not send notifications yet.`
           : "This browser has no notification API.",
     });
     setRows(client);
@@ -67,13 +67,13 @@ function DiagnosticsPage() {
     void fetch("/__grok/manifest.webmanifest")
       .then((response) => response.json())
       .then((body: { name?: string }) => {
-        const named = body.name === "Talent Finder";
+        const named = body.name === "Skills Connect";
         setRows((current) => [
           ...current,
           {
             id: "manifest",
             pass: named,
-            advice: named ? "The install name is Talent Finder." : `The install name is "${body.name ?? "missing"}", not Talent Finder.`,
+            advice: named ? "The install name is Skills Connect." : `The install name is "${body.name ?? "missing"}", not Skills Connect.`,
           },
         ]);
       })

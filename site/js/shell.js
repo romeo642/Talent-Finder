@@ -1,4 +1,4 @@
-/* Talent Finder app shell.
+/* Skills Connect app shell.
    Adds screens (Find, My ID, About) and a bottom nav on top of the existing page.
    It never removes elements or changes ids, so js/main.js keeps working. */
 (function () {
@@ -12,7 +12,7 @@
   const noticeSec = $('#sql') && $('#sql').closest('section');
   tag(searchSec, 'find');
   ['report-box', 'message-box'].forEach((id) => tag($('#' + id), 'find'));
-  ['auth-card', 'profile-form', 'review-box', 'admin-box', 'pay-card'].forEach((id) => tag($('#' + id), 'account'));
+  ['auth-card', 'apple-age', 'profile-form', 'review-box', 'admin-box', 'pay-card'].forEach((id) => tag($('#' + id), 'account'));
   ['about-finder', 'faq', 'privacy'].forEach((id) => tag($('#' + id), 'about'));
   tag(noticeSec, 'about');
 
@@ -21,7 +21,7 @@
   if (share) {
     const s = document.createElement('section');
     s.dataset.v = 'about';
-    s.innerHTML = '<h2>Share Talent Finder</h2>';
+    s.innerHTML = '<h2>Share Skills Connect</h2>';
     s.appendChild(share);
     main.appendChild(s);
   }
@@ -60,8 +60,8 @@
   if (form && q && searchSec) {
     const skills = ['Plumber', 'Electrician', 'Carpenter', 'Welder', 'Painter', 'Gardener', 'Tailor', 'Cleaner', 'Cook', 'Home tutor'];
     const quick = document.createElement('section');
-    quick.id = 'quick';
-    quick.dataset.v = 'find'; quick.innerHTML = '<h2>Find a skilled hand near you</h2><p class="muted">10 popular trades. Tap one, or choose Other skills to type your own.</p><div class="chips"></div>';
+    quick.id = 'quick'; quick.className = 'sc-hero';
+    quick.dataset.v = 'find'; quick.innerHTML = '<p class="sc-eyebrow">LOCAL SKILLS. REAL CONNECTIONS.</p><h2>Your skill. Their need. Connected.</h2><p class="muted">Find skilled people near you, or get found for what you do.</p><p class="sc-trade-label">Choose a trade to start your search</p><div class="chips"></div>';
     const box = quick.querySelector('.chips');
     skills.forEach((name) => {
       const b = document.createElement('button');
@@ -145,19 +145,99 @@
       .observe(signOut, { attributes: true, attributeFilter: ['hidden'] });
   }
 
-  // 8. Install button and offline support
+  // 8. Install on Android, Add to Home Screen on iPhone, and offline updates
   const hdr = $('header');
   let deferred = null;
-  if (hdr) {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (hdr && !standalone && localStorage.getItem('sc_install_hide') !== '1') {
     const inst = document.createElement('button');
     inst.type = 'button';
+    inst.id = 'install-app';
     inst.className = 'secondary';
     inst.textContent = 'Install';
-    inst.hidden = true;
+    inst.hidden = !ios;
     const slot = document.querySelector('.head-actions') || hdr;
     slot.appendChild(inst);
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; inst.hidden = false; });
-    inst.addEventListener('click', async () => { if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; inst.hidden = true; } });
+    const sheet = document.createElement('section');
+    sheet.id = 'install-sheet';
+    sheet.hidden = true;
+    sheet.innerHTML = '<h2>Add Skills Connect</h2>'
+      + '<p class="muted" id="install-copy"></p>'
+      + '<ol id="install-steps"><li>Tap the Share button in Safari.</li><li>Tap Add to Home Screen.</li><li>Tap Add. The icon stays on your phone.</li></ol>'
+      + '<div class="actions"><button type="button" id="install-go">Install</button><button type="button" id="install-later" class="secondary">Not now</button></div>';
+    document.body.appendChild(sheet);
+    const steps = sheet.querySelector('#install-steps');
+    const go = sheet.querySelector('#install-go');
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferred = event;
+      inst.hidden = false;
+      steps.hidden = true;
+      sheet.querySelector('#install-copy').textContent = 'Install Skills Connect so it opens like an app. Search still needs a connection.';
+    });
+    inst.addEventListener('click', () => {
+      sheet.hidden = false;
+      if (deferred) {
+        steps.hidden = true;
+        go.hidden = false;
+        sheet.querySelector('#install-copy').textContent = 'Install Skills Connect so it opens like an app. Search still needs a connection.';
+      } else {
+        steps.hidden = false;
+        go.hidden = true;
+        sheet.querySelector('#install-copy').textContent = 'On iPhone, Safari adds the app. Chrome on Android uses the Install button when it is offered.';
+      }
+    });
+    go.addEventListener('click', async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      await deferred.userChoice;
+      deferred = null;
+      inst.hidden = true;
+      sheet.hidden = true;
+    });
+    sheet.querySelector('#install-later').addEventListener('click', () => {
+      sheet.hidden = true;
+      inst.hidden = true;
+      localStorage.setItem('sc_install_hide', '1');
+    });
   }
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const updateBar = document.createElement('div');
+  updateBar.id = 'update-bar';
+  updateBar.hidden = true;
+  updateBar.innerHTML = '<p>A new version of Skills Connect is ready.</p><button type="button" id="update-now">Update</button>';
+  document.body.appendChild(updateBar);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener('statechange', () => {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) updateBar.hidden = false;
+        });
+      });
+    }).catch(() => {});
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    updateBar.querySelector('#update-now').addEventListener('click', () => {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg && reg.waiting) reg.waiting.postMessage('skip-waiting');
+      });
+    });
+  }
+  const offlineStatus = $('#status');
+  const markOffline = () => {
+    if (!offlineStatus) return;
+    if (!navigator.onLine) {
+      offlineStatus.hidden = false;
+      offlineStatus.textContent = 'You are offline. Saved pages stay open. Search and sign-in wait for a connection.';
+    }
+  };
+  window.addEventListener('offline', markOffline);
+  window.addEventListener('online', () => { if (offlineStatus && /offline/.test(offlineStatus.textContent)) offlineStatus.hidden = true; });
+  markOffline();
 })();

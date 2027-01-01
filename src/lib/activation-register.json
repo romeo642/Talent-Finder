@@ -197,7 +197,7 @@
       "owner": "App",
       "status": "Built",
       "flag": "none",
-      "test": "GET /sw.js returned 200. Manifest at /__grok/manifest.webmanifest is named Grok App, not Talent Finder.",
+      "test": "GET /sw.js returned 200. Manifest at /__grok/manifest.webmanifest is named Grok App, not Skills Connect.",
       "provenOn": "",
       "notes": "High. Install would use the wrong name and icon until the manifest identity is set. Offline only caches the home page."
     },

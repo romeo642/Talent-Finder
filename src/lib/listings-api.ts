@@ -404,7 +404,7 @@ async function dropStalePending(sql: Sql): Promise<void> {
 
 function parseDraft(input: DraftInput): { draft: StoredDraft; place: PlaceMatch; feeLabel: string; feeMinor: number; currency: string } {
   if (input.adult !== true) {
-    throw new Error("Talent Finder only lists adults. Confirm that you are 18 or older.");
+    throw new Error("Skills Connect only lists adults. Confirm that you are 18 or older.");
   }
   if (input.acceptDisclaimer !== true) {
     throw new Error("Read the due diligence notice and confirm it before publishing.");
@@ -458,7 +458,7 @@ function parseDraft(input: DraftInput): { draft: StoredDraft; place: PlaceMatch;
   }
   const text = [displayName, experience, reach, email ?? "", facebook, instagram, twitter, tiktok, skill.name].join("\n");
   if (hasProfanity(text)) {
-    throw new Error("That text is not allowed on Talent Finder. Rewrite it without profanity or sexual content.");
+    throw new Error("That text is not allowed on Skills Connect. Rewrite it without profanity or sexual content.");
   }
   return {
     place,
@@ -509,7 +509,7 @@ async function reviewWithModel(draft: StoredDraft): Promise<void> {
   const content: unknown[] = [
     {
       type: "text",
-      text: `You moderate Talent Finder, a public directory of tradespeople. Reply with JSON only: {"allow":true} or {"allow":false}. Reject nudity, sexual content, gore, hate, slurs, profanity, scam pitches, and private or degrading photos of people. Allow ordinary trade descriptions and real photos of tools, rooms, hair, clothing, food, vehicles, and construction.\n\nName: ${draft.displayName.slice(0, 80)}\nExperience: ${draft.experience.slice(0, 900)}`,
+      text: `You moderate Skills Connect, a public directory of tradespeople. Reply with JSON only: {"allow":true} or {"allow":false}. Reject nudity, sexual content, gore, hate, slurs, profanity, scam pitches, and private or degrading photos of people. Allow ordinary trade descriptions and real photos of tools, rooms, hair, clothing, food, vehicles, and construction.\n\nName: ${draft.displayName.slice(0, 80)}\nExperience: ${draft.experience.slice(0, 900)}`,
     },
   ];
   if (draft.photo.startsWith("data:image/")) {
